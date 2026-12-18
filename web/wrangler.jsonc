@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nano-godot-starter",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The site's files: the shop's and the admin's scripts (the build writes them) and the Godot web build
+  // (public/game). The Worker runs first for the game build's folder: it never answers there, and serves the build's
+  // files at "/", "/index.js", "/index.wasm" and "/index.pck" with the headers of a game file (src/worker/game.ts).
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/game/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nano-godot-starter",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // No timed payment scan: a payment is found while the pay screen is open, and by the admin's "Check payments".
+  // With a free cron trigger in your account, write ["*/10 * * * *"] here.
+  "triggers": { "crons": [] },
+
+  "vars": {
+    // The example address belongs to nobody. With it, or with TEST_MODE "on", every pay screen says "TEST MODE: DO NOT PAY".
+    "RECEIVE_ADDRESS": "nano_1111111111111111111111111111111111111111111111111111hifc8npp",
+    "TEST_MODE": "on",
+    "TURNSTILE_SITE_KEY": "none",
+    "NANOTERRA_CLIENT_ID": "none"
+  },
+
+  "observability": { "enabled": true }
+}

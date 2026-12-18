@@ -1,0 +1,354 @@
+# AGENTS.md
+
+Notes for an AI coding assistant (Claude Code, Codex, Cursor, Gemini and others) that helps a creator change this
+game. The creator may not be a programmer: explain each change in plain words, and ask before anything that touches
+money, sign-in or secrets.
+
+## What this is
+
+A Godot 4.8 game in GDScript, exported for the web (the "Web" export: WebAssembly and WebGL 2, the Compatibility
+renderer, no threads), and a Cloudflare Worker (TypeScript) with a D1 database. The game sells **looks** (cosmetics)
+for Nano (XNO) with the nano133 kit, the npm package `@nano133/nanoterra`. The money goes straight from the player's
+wallet to the creator's address. The Worker holds **no key**: it only reads the Nano ledger to see that a payment came.
+
+The kit is JavaScript. It runs in the web page, over the engine's canvas. The game's scripts are GDScript, and they
+reach the page through the engine's `JavaScriptBridge`. **The shop, the sign-in and the pay sheet stay in the page's
+code (`web/src/client`), never in the game's scripts.**
+
+**GDScript only.** Godot 4 does not export a C# project to the web. Use the standard build of the editor, not the
+.NET one.
+
+| Path | What |
+|---|---|
+| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`. A game uses it; a game seldom changes it. |
+| `godot/addons/nano_page/nano_body.gd` | `NanoBody` (a `class_name`): draws the body that the page gives (the kit's character) as a mesh with a `Skeleton3D`. It tells the page a `body` line (`ok=1` or `ok=0`). See "The player's character". |
+| `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts: it loads every `.gd` file of the project and counts the ones that do not compile. `npm run godot` runs it. |
+| `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The editor plugin "Nano Page": turned on (Project Settings, Plugins), it adds the autoload `NanoPage`. The starter's `project.godot` lists the autoload already. |
+| `godot/starter_game.gd` | The example game. `_read` applies the page's line (the body's colour, the hat, the pause) and says the `worn` line back. Safe to change. |
+| `godot/main.tscn` | The scene: one node with `starter_game.gd`. The game makes the camera, the light and the shapes in code. |
+| `godot/project.godot` | The project: the Compatibility renderer, the autoload, no engine logo (`boot_splash`), the icon. |
+| `godot/export_presets.cfg` | The export preset "Web": `variant/thread_support=false`, and `exclude_filter="build/*, web/*"`. See "Never change". |
+| `godot/icon.png` | The starter's own icon and splash picture. No Godot logo ships. |
+| `godot/build/` | The export's result. Never commit it, nor the editor's work folder `godot/.godot`. |
+| `*.gd.uid` beside each script, `icon.png.import` | The editor's ids and import settings. The editor writes them at an import. Commit them; never write an id by hand. |
+| `web/` | The Worker and the page's shop. Its own README says how it fits together. |
+| `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `admin.ts` (the admin's panel), `godot.ts` (makes the kit's `window.nanoPage` from the game's `window.nanoGodot`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`nano_body.gd` draws it). |
+| `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. `game.ts` serves the Godot build. |
+| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its character (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
+| `web/scripts/build-godot.mjs` | `npm run godot`: the check of the scripts and the Web export, with one result line. |
+| `web/scripts/godot-project.mjs` | Where the Godot project is, seen from `web`. |
+| `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
+| `web/public/game/` | A copy of the Godot build (`npm run game` writes it). Never commit it. |
+| `web/.gdignore` | An empty file: it keeps the editor from reading the `web` folder as the game's files. Keep it. |
+
+## How to work
+
+There are two builds. **Know which one a change needs before you start.**
+
+| A change to | Needs | Time |
+|---|---|---|
+| `web/` only (a price, a colour, a sheet, the Worker) | `npm run check` in `web/`, then `npm run deploy` | Under a minute |
+| `godot/` (a script, a scene, a project setting) | `npm run godot`, then `npm run game` and `npm run check`, all in `web/` | 5 to 6 seconds for the Godot build on our Mac, then under a minute |
+
+The Godot build, on a computer with Godot 4.8 (the standard build) and its Web export templates (in the editor:
+Editor, Manage Export Templates). No editor window is needed:
+
+```sh
+cd web
+npm run godot                              # the check of the scripts, then the export into <project>/build
+npm run godot -- --check                   # the check of the scripts only: 2 to 3 seconds
+npm run godot -- --godot "<the program>"   # where the editor's program is
+```
+
+**It is done when the last line starts with `WEBBUILD result=Succeeded`** (exit code 0):
+`WEBBUILD result=Succeeded scripts=5 seconds=6 build=…`. The program is `--godot`, else the `GODOT` environment
+variable, else `godot` in the PATH, else `/Applications/Godot.app/Contents/MacOS/Godot` on macOS. A path may have a
+space in it. The script runs three commands of the editor, each with `--headless --path <project>`:
+
+```sh
+Godot --headless --path <project> --import
+Godot --headless --path <project> --quit-after 600 res://addons/nano_page/check.tscn
+Godot --headless --path <project> --export-release "Web" build/index.html
+```
+
+We ran this on macOS (Apple silicon) only. Windows and Linux were not run, nor a build with the project open in the
+editor's window.
+
+**Go by the `WEBBUILD` line, never by the engine's own exit code or its "DONE".** An export with a script that does
+not compile ends with "DONE" and exit code 0, and the game then stops in the browser. The engine's own
+`--check-only --script <file>` is no check for this project either: it does not know the project's autoloads
+("Identifier not found: NanoPage"), and it ends with exit code 0 with a fault too. So the build script runs the check
+scene: the engine loads every `.gd` file, with the autoloads there as in the game.
+
+**When the check fails.** It prints each fault as the engine says it, with the file and the line, then one line
+(exit code 1), and it makes no export:
+
+```
+SCRIPT ERROR: Parse Error: Cannot assign a value of type "String" as "int". at: GDScript::reload (res://bad_one.gd:4)
+SCRIPT ERROR: Parse Error: Invalid argument for "tell()" function: argument 1 should be "String" but is "int". at: GDScript::reload (res://bad_one.gd:5)
+WEBBUILD check=Failed faults=3 seconds=3
+```
+
+It finds a fault of a type (`var hop: int = "high"`), a call with the wrong kind of argument and a syntax fault. One
+fault can print two lines. It does not run the game: a fault that shows only when the game runs in the browser (a
+call to the page that fails) shows only there.
+
+**When nothing ran.** `WEBBUILD result=Failed reason=…` names what is missing: the Godot program, `project.godot`, or
+`addons/nano_page/check.tscn`. `WEBBUILD result=Failed errors=…` or `reason=the export wrote no new build` means that
+the export failed: read `<project>/build/export.log`. A missing Web export template ends that way; we did not run
+that case.
+
+The game's page is the engine's own `index.html`, a file of the export. The Worker changes it as it goes out
+(`web/src/worker/game.ts`): the shop's two lines, and a nonce on each inline script and style block. Do not change
+the page in `web/public/game`: the next `npm run game` writes over it. The starter has no page template of its own
+(`html/custom_html_shell` is empty).
+
+A game that has no computer with Godot can still change the web side: `npm run game -- --from <folder>` takes an
+export from another folder.
+
+## The bridge
+
+One line of text each way. The page's line is the kit's words (`stateLine` in `web/src/shared/looks.ts`):
+
+```
+body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0
+```
+
+The game says what it shows now, in the same words, with the name `worn` in front:
+
+```
+worn body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0
+```
+
+- A new fact from the game to the page: `NanoPage.tell("name key=value")` in a game script, and `onGame("name", …)`
+  in `web/src/client/main.ts`. At most 200 characters.
+- A new fact from the page to the game: a new word in the page's line, and one `NanoPage.word` in a game script. At
+  most 255 characters for the whole line.
+- The signal `NanoPage.changed` calls the game's reader inside the page's own call (`window.nanoPage.set`), not in a
+  frame of the engine: the `worn` line changed in the same call. So a game that waits while a sheet is open still
+  hears `sheet=0`.
+- `NanoPage.color(line, "body")` answers a `Color`, or `null` for a word that is not six hex digits. Hold the answer
+  in a `Variant` and test it for `null` (`_read` in `starter_game.gd`).
+- `web/test/page.test.ts` reads every `.gd` file of the project and fails when the words of the two sides differ. "In
+  a game of your own" says exactly what it looks for.
+
+**How the two halves meet.** The kit's page half looks for `window.nanoPage`, and two of its calls there want an
+answer (`body` answers true or false, `motion` answers three numbers). A function that GDScript gives to the page
+(`JavaScriptBridge.create_callback`) cannot answer a value: the page gets `null`. So:
+
+1. `nano_page.gd` puts `window.nanoGodot` on the page: the functions `line`, `body` and `pose`, the array `motion`,
+   and the numbers `bodyLimit` and `poseLimit`. Then it sends the window event `nano-godot`.
+2. `web/src/client/godot.ts` makes the kit's `window.nanoPage` from them (`set`, `body`, `pose`, `motion`) and sends
+   the kit's event `nano-page`. Either side may come first.
+
+The game's half uses `JavaScriptBridge.get_interface`, `create_object`, `create_callback` and
+`js_buffer_to_packed_byte_array`, and never `eval`.
+
+The body is the second thing on the bridge, and it is a drawing and nothing more. With `GAME.character`
+`"nanoterra"` (`web/src/shared/game.ts`), the page gives the kit's character to `window.nanoPage.body` and a pose
+each frame to `window.nanoPage.pose`; `nano_body.gd` draws it and the game's own body hides. With `"own"` the page
+gives no body. Keep the collider, the speed and every rule the same for every body.
+
+**In the editor there is no page.** `NanoPage.line` stays `""` and `NanoPage.tell` does nothing (the same in any
+build that is not for the web). The starter's game then shows its own character with its first colour.
+
+## In a game of your own
+
+The starter is a model. A game that exists already takes these things from the starter's `godot` folder:
+
+| Copy | To | What |
+|---|---|---|
+| The folder `addons/nano_page` (all six files) | `addons/nano_page` in the project | The bridge, the body, the check and the plugin |
+
+And it does three things in the project:
+
+- **The autoload.** Turn the plugin on (Project Settings, Plugins, "Nano Page"), or write the line by hand in
+  `project.godot`, as the starter has it:
+
+  ```
+  [autoload]
+
+  NanoPage="*res://addons/nano_page/nano_page.gd"
+  ```
+
+  We wrote the line by hand. We did not turn the plugin on in an editor window.
+- **The export preset "Web"** (Project, Export, Add, Web), with these settings, as `export_presets.cfg` of the
+  starter has them: thread support off (`variant/thread_support=false`), extensions support off, the export path
+  `build/index.html`, and "Filters to exclude" `build/*, web/*`. `npm run godot` exports the preset named `Web`
+  (`npm run godot -- --preset <name>` for another name) to `build/index.html`: the name `index` matters, the web side
+  looks for `index.js`, `index.wasm` and `index.pck`.
+- **The Compatibility renderer** (`renderer/rendering_method="gl_compatibility"` in `project.godot`). It is the one
+  that we ran in a browser.
+
+**Do not copy** `starter_game.gd` (the example game: read `_ready`, `_read`, `_build_hat`, `_part` and `_show_body`,
+and write the same in the game's own script), `main.tscn`, `project.godot` or `icon.png`.
+
+**The `web` folder goes inside the Godot project, beside `project.godot`.** It finds the project itself
+(`web/scripts/godot-project.mjs`): the folder above it when that folder holds `project.godot`, else `../godot` (the
+starter's own layout). `npm run godot` then builds that project into `<project>/build`, `npm run game` takes that
+folder, and `test/page.test.ts` reads the project's scripts. Nothing in `web` needs a change for that. We ran it: a
+copy of the starter's project with `web` inside (with its `node_modules`), in a folder with a space in its name,
+built in 5 seconds, its pack stayed 22 KB, and all 226 tests passed.
+
+**Keep `web/.gdignore`.** The editor reads every folder of a project as the game's files, and imports each picture
+in it. A folder with a file named `.gdignore` is left out. `web` has one, and `npm run godot` writes one into
+`build`. Without them the editor would import the pictures of `web/node_modules` and of the build. The export preset
+leaves both folders out of the pack too (`exclude_filter`).
+
+**A game whose reader is in a scene made in the editor.** Three things follow from how the starter does it:
+
+- **Where the reader goes.** `NanoPage.changed.connect(_read)` and the first `_read(NanoPage.line)` come after the
+  game has made its character (the end of `_ready` in the starter). The reader tells the `worn` line, so
+  `<html data-game-worn>` then means that the character is there. The autoload is ready before any scene's `_ready`.
+- **The hat and the body.** `NanoBody.make` needs the node of the game's character. A hat hangs on the head that
+  shows (`_show_body`).
+- **A game that remembers pressed keys forgets them when `sheet=1` comes.** A sheet takes the focus from the canvas,
+  so the key-up may never reach the engine. Clear the pressed keys and a held touch in the reader, and take no
+  key-down and no touch while the sheet is open. The starter's game remembers no key (`_process` clears its one wish
+  to hop while a sheet is open). We did not run a game that remembers keys in Godot: the rule is from the other
+  starters.
+
+**What `test/page.test.ts` asks of the game's scripts.** It does not run them. It reads every `.gd` file of the
+project as one text (any folder; a folder with a `.gdignore` file, a folder whose name starts with a dot, and
+`node_modules` are left out), and it looks for pieces of text. A quotation mark below is either kind: `'` or `"`.
+
+1. Each of the eight words of the page's line and of the hats, as a whole text of its own between two quotation
+   marks of one kind: `"body"`, `"hat"`, `"hatcolor"`, `"sheet"`, `"cap"`, `"beanie"`, `"crown"`, `"tophat"`.
+2. The `worn` line, as four pieces in this order: `worn body=` right after a quotation mark; then ` hat=`, then
+   ` hatcolor=`, then ` sheet=`, each with its one space in front, and each right after a quotation mark or right
+   after a format word (`%s` or `%d`). So a line joined with `+` passes (the starter's line in `_read`:
+   `"worn body=" + a + " hat=" + b + … " hatcolor=" + c … + " sheet=" + d`), and so does one format string
+   (`"worn body=%s hat=%s hatcolor=%s sheet=%d" % […]`). A line built another way fails: from words with no space in
+   front, or with the keys in another order.
+3. The names of the bridge: `nanoGodot`, and `nano-game` and `nano-godot` between quotation marks; and the six lines
+   `hooks.line = `, `hooks.body = `, `hooks.pose = `, `hooks.motion = `, `hooks.bodyLimit = ` and
+   `hooks.poseLimit = `. The copied `nano_page.gd` has them all.
+
+`nano_page.gd` holds none of the pieces of 1 and 2 as the test wants them: the game's own script must. A game with no
+bridge code fails all three.
+
+**What a build writes into a project.** `npm run godot` writes `build/` (the export, `.gdignore` and `export.log`).
+The editor writes `.godot/` (its work folder; it makes it again when it is gone), a `.gd.uid` file beside each script
+that had none, and a `.import` file beside each picture. Keep `.godot/` and `build/` out of git (`godot/.gitignore`
+has both); commit the `.uid` and `.import` files. The `web` folder has a `.gitignore` of its own for its files, the
+copy of the build (`web/public/game`) among them.
+
+## The player's character
+
+With `character: "nanoterra"` in `web/src/shared/game.ts`, the page builds the nano133 kit's character (the one a
+player has on Nanoterra, or the kit's first body) and the game draws it. `web/src/client/body.ts` starts it in the
+page; `nano_page.gd` takes the bytes (`body_bytes`, `pose`); `nano_body.gd` draws them. With `character: "own"` the
+page builds no body, and a `NanoBody` in the game never shows.
+
+- **`NanoBody.make(parent, height)`** makes a node `NanoBody` under `parent`. Under it: `Bones` (a `Skeleton3D`) with
+  `Drawn` (a `MeshInstance3D`, hidden until the page gives a body), and two empty nodes, `Head` and `Hand`. It answers
+  the `NanoBody`. It needs no material from the game: it makes its own `StandardMaterial3D`, with the colours of the
+  vertices as the paint (`vertex_color_use_as_albedo`, `vertex_color_is_srgb`).
+  - `height`: the height that the kit's first body must have, in the units of `parent` (the node's own space, before
+    that node's own scale). The script sizes the `NanoBody` node for it (the node's scale is `height` over the body's
+    own height). The starter gives 2.17, the height of its own character; its `Character` node has a scale of 1, so
+    that is the height on the screen too. For a character node with a scale, divide the world height by that scale.
+    We did not run a character node with a scale in Godot.
+- **`shown_changed(shown)`** (a signal) and **`shown`**: `shown_changed` comes with `true` when the page's body comes
+  on the screen, and with `false` when a later body is refused. Before the first body `shown` is `false` and no
+  signal comes: show the game's own character until `true`. The body also tells the page
+  (`body ok=1 toon=<vertices> ink=0 bones=<count>`, or `body ok=0 toon=0 ink=0 bones=0`), and the page keeps the
+  newest on `<html data-game-body>`. We saw both: `ok=1 toon=10596 bones=28` for the kit's first body, and after a
+  body that was not one (`ok=0`) the game's own character showed again, with the hat on its own head.
+- **`moves(speed, in_air, speed_up)`**: call it each frame. The speed over the ground and the speed upward, in the
+  same units as `height` a second, and whether the character is in the air. They go to the page, for the kit's walk.
+  A game with no jump gives `false` and `0.0`.
+- **`head`**: a node at the middle of the head, with the head's turn and size. A hat hangs on it.
+- **`hand`**: a node at the right hand's grip. It moves only when `body.ts` asks for the frame
+  (`frames: ["hand"]` in `startBody`); the starter does not, so there it stays at the `NanoBody` node's own place.
+  We did not run it with the frame.
+- **Which way it faces.** The kit's character faces +z of the `NanoBody` node. The starter's own character faces +z
+  too (its eyes are at z = 0.45 of its head), so `starter_game.gd` turns nothing. Many Godot characters face -z: turn
+  the `NanoBody` node for those (`rotation.y = PI`).
+- **How the game's own character hides.** `_show_body` in `starter_game.gd` hides each `MeshInstance3D` of the own
+  character (`_own_parts`, a list made before the hat and the `NanoBody` exist). It does not hide the character's
+  node: the `NanoBody` node is a child of that node, and so is the hat.
+- **The hat's size.** The starter's hats are made for a head that is a ball of size 1. The kit's head is 0.84 wide.
+  `head` grows with the body's height (`NanoBody` sizes its whole node), so 0.84 is right at any height. `_show_body`
+  moves the hat's root under `head` with no offset, at size 0.84, and puts it back under the game's own head at size
+  1 when the body goes.
+- **`head` in `body.ts`.** The kit puts the head's frame at the top of the head by default (`lift`, 0.3). The starter
+  gives `head: { lift: 0 }`: the middle of the head, because its hats are made round the middle. `ink: false` is
+  there because the body's material draws no ink line. A change in `body.ts` needs the web side's build only, not a
+  Godot build.
+- **How it is drawn.** The mesh has two bones a vertex (`ARRAY_BONES`, `ARRAY_WEIGHTS`), a `Skeleton3D` with one bone
+  for each of the page's and a `Skin` with no move. Each frame the script sets one pose a bone
+  (`set_bone_pose`), and the graphics card moves the vertices. The page's triangles are the other way round from
+  Godot's front side, so `_load` changes the places of the second and the third vertex of each triangle. The mesh
+  has a `custom_aabb` that holds every pose, so that the camera never drops the body.
+
+A body is a drawing and nothing more. Keep the collider, the speed and every rule the same for every body. The limits
+are 96 bones and 90,000 vertices. The kit's first body has 10,596 vertices and 28 bones.
+
+## Never change
+
+- **The money path.** `web/src/worker` sets up the kit's shop on this game's tables. The server decides every price
+  and what a player owns. Never let a line of the bridge, or anything from the page, say that something is paid.
+- **A look changes how the character looks, and nothing else.** Anyone can type the page's line in the console.
+- **Test mode.** `TEST_MODE` is `"on"` and `RECEIVE_ADDRESS` is an example address until the creator sets their own.
+  Never turn test mode off for them, and never put an address in that they did not give you.
+- **No seed, no secret words, no private key**, in any file or any chat. The game needs none. The two values named
+  `seed` in `web/test/scheme.test.ts` are not one: they are the fixed test vectors of the passkey scheme, the same in
+  the public starters (`web/README.md`, "Put it online").
+- **The tests.** Never weaken one to make it pass. The kit's suites are the kit's rules about money and sign-in.
+- **Never call `JavaScriptBridge.eval`.** It makes code from text, and the page's security policy refuses that: the
+  call needs `'unsafe-eval'`. Reach the page as `nano_page.gd` does (`get_interface`, `create_object`,
+  `create_callback`).
+- **The security policy has no `'unsafe-eval'` and no `'unsafe-inline'`** (`web/src/shared/security.ts`). Never add
+  one to make an error go away: find what makes the function or the inline block. `'wasm-unsafe-eval'` is there
+  because the engine is WebAssembly: keep it.
+- **`variant/thread_support=false`** in `godot/export_presets.cfg`. A build with threads needs a page that is
+  cross-origin isolated (two more headers), and such a page cannot show a frame of another site, as the kit's person
+  check (Turnstile). We did not run a build with threads.
+- **The names of the hooks in `nano_page.gd`** (`line`, `body`, `pose`, `motion`, `bodyLimit`, `poseLimit`).
+  `web/src/client/godot.ts` reads exactly these. Never name one `set`: `LEARNED.md` says why.
+- **`web/.gdignore`**, and the `exclude_filter` of the export preset.
+
+## Before you say that it works
+
+Run `npm run check` in `web/`. Then look at the game in a browser, as a phone first (portrait and landscape), then a
+tablet, then a desktop: the keys "Shop" and "Sign in" show, "Shop" opens the looks, a look with a Wear key changes
+the character. `<html data-game-worn>` holds what the game says that it shows, and `<html data-game-body>` holds
+whether the game took the page's body. Wait for `data-game-worn` before a picture (`web/README.md`, "For a browser
+that a program drives"). `web/README.md`, "Try a look on this computer", makes a test player. A hat that no look of
+`looks.json` uses still needs a look: type the page's line in the browser's console, as the same part of
+`web/README.md` shows. Look at a picture of the first screen too, before any look is worn: `"ok":1` alone does not
+prove that the body shows.
+
+The page's keys ("Test mode", "Shop", "Sign in") sit at the top right, over the game. **Check that they cover none
+of the game's own words** (a score, a clock), at a phone's width (390) and at a desktop's. A game that draws words
+in the top right corner, or across the top of a narrow screen, must move them in its scripts: that needs a Godot
+build, so look before the build. The keys reach 58 page pixels down (`web/src/client/style.css`: 10 from the top, and
+48 tall): start the game's words 70 page pixels down or more. For a signed-in player the third key shows the address
+and is wider: at a phone's width the keys then go from the left edge to 10 pixels from the right one (for a visitor
+they start at 103 of 390), so move the words at the top left too. The engine does not count page pixels: a
+`Control`'s place is in the viewport's pixels. The height of `get_viewport().get_visible_rect().size` over the
+page's `window.innerHeight` gives the viewport pixels for one page pixel. We did not measure that number in this
+starter (its game draws no words): measure it in your game, on a phone's screen too.
+
+The starter's hats (`_build_hat` in `starter_game.gd`) are made for a character whose face is at +z: the cap's brim
+is at z = 0.5. Turn them for a character that faces another way.
+
+**The light.** With the Compatibility renderer, a `DirectionalLight3D` of energy 1 made the starter's colours about
+three times too bright: the island's green `6fbf73` came out near `a8ffa9`. The starter has the sky's own light at
+0.4 (`ambient_light_energy`) and the sun at 0.25 (`light_energy`): a side that faces the sun then has the paint's own
+colour. Look at a picture after a change to a light.
+
+**The engine hears a key only while its canvas has the focus.** Godot's page gives the canvas the focus at the start
+(`html/focus_canvas_on_start=true` in the export preset): the space bar hopped with no click. A sheet of the page
+takes the focus; when it closes, the page gives the focus to the key that opened it, and the space bar would then
+press that key. So `starter_game.gd` calls `NanoPage.focus_game()` one frame after it reads `sheet=0`
+(`get_tree().process_frame.connect(NanoPage.focus_game, CONNECT_ONE_SHOT)`: the same call in the reader itself comes
+too early, because the page moves the focus after it). We saw: the focus back on the canvas, the space bar hopped,
+and the Shop stayed closed. Check it with the keyboard alone: load the page, press the game's key with no click; open
+the Shop, close it, press the key again.
+
+Say what you checked and what you did not. This starter was checked in headless Chrome (software WebGL) at four
+screen sizes, on our own computer. It was not checked on a real phone, in Safari or Firefox, online, with a sound, or
+with a real payment: do not tell the creator that those work.

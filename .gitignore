@@ -1,0 +1,7 @@
+node_modules
+.wrangler
+.dev.vars
+.DS_Store
+# The site's copy of the game's web build (npm run game writes it).
+/web/public/game
+/web/wrangler.proof.jsonc

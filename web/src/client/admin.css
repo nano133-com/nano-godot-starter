@@ -1,0 +1,8 @@
+/* The admin PAGE (/admin: src/worker/admin-page.ts). The panel's own styles are the kit's: @nano133/nanoterra/admin/style.css, every rule under
+   .n133-admin. Since the kit's 0.21.0 the panel's root is the page: it paints the theme's ground, is at least the window's height, centres a frame of
+   1,120 px at most, pads for a phone's notch, and draws the header (the game's name and "Back to the game"). The page gives it only a body with no
+   margin. */
+
+body.admin-page {
+  margin: 0;
+}
