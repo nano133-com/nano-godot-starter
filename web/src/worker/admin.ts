@@ -85,7 +85,7 @@ export function adminHandler(env: Env, now: number, ip: string): AdminHandler {
     session: (req, at) => adminSigninOf(env, now).session(req, at),
     status: (_at, s) => adminStatus(env, s),
     lookName: (id) => LOOKS.find((l) => l.id === id)?.name,
-    // "Check payments" in the Sales tab ("Check payments now" before the kit's 0.21.0): the shop's own scan, for the owner who does not want to wait for the timed job (every 10 minutes: wrangler.jsonc).
+    // "Check payments" in the Sales tab ("Check payments now" before the kit's 0.21.0): the shop's own scan, for the owner who does not want to wait for the timed job (none in the starter: "crons" in wrangler.jsonc is empty).
     check: (at) => shopOf(env, now).scan(at),
     // "Payment with no sale" in the Sales tab ("Unmatched payments" before the kit's 0.21.0): the receives on the address that no order recorded (one history call on the nodes). It shows a payment that came
     // after its order ended.

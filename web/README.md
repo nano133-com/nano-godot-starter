@@ -215,6 +215,8 @@ Nanoterra character is not in this line: the page gives that body to the game by
   one that shows. The shop's sheet is a `<dialog>`, open while it shows (`dialog.n133s-sheet[open] .n133s-close`);
   the sign-in sheet is hidden while it is closed (`.n133-signin:not([hidden]) .n133s-close`).
 - Wait for `data-game-there` before a click on "Shop". A click before it finds no key.
+- `/admin` is a page of its own, with no game and no `data-game-*` mark: wait for its text "Sign in" (the kit's
+  sign-in screen), not for a mark.
 - A key of the keyboard reaches the game only while the engine's canvas (`#canvas`) has the focus. Godot's page gives
   it the focus at the start, and the starter's game takes it again after a sheet closes; a game that does not needs a
   click on the canvas after a sheet (the top `AGENTS.md`, "Before you say that it works").
@@ -412,8 +414,8 @@ Good to know on this computer:
   (`NANOTERRA_CLIENT_ID` is `"none"`, as the starter has it) the screen has "Sign in", "Use my passkey", "Berry
   Wallet" and "Nautilus", and no "Continue with Nanoterra": that is right.
 - A clean load of `/admin` prints an error in the browser's console: 401 for `/api/admin/summary` (the guard at
-  work). In the other starters it also printed a 404 for `/favicon.ico`. Neither is a fault. We did not open `/admin`
-  in a browser with this starter.
+  work) and a 404 for `/favicon.ico`. Neither is a fault. A lab run opened `/admin` of a game made from this starter
+  in headless Chrome on 2026-12-19, at 1280 × 720 and 390 × 844: the screen above, and those two lines only.
 - A timed job (`crons`, when you set one) does not run under `npm run dev`. It runs online.
 - The owner's passkeys use the scheme of `src/shared/scheme.ts`, which is frozen after its first use (put your own
   domain in it first). The players have no passkey yet.
