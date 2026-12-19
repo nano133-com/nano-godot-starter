@@ -19,8 +19,9 @@ export const FREE_LOOK: Outfit = OUTFITS.find((l) => l.priceUsd === 0)!;
 export const outfitById = (id: unknown): Outfit | undefined => OUTFITS.find((l) => l.id === id);
 
 /**
- * The line of state that the page sends to the game (the starter's reader: StarterGame.ts in the game's scripts; in a game of your own, the script that reads NanoPage.line): the look, and whether a sheet of the
- * page is open. The words are the kit's (`stateLine` of @nano133/nanoterra/engine):
+ * The line of state that the page sends to the game (the starter's reader: `_read` in godot/starter_game.gd; in a game of
+ * your own, the script that reads NanoPage.line): the look, and whether a sheet of the page is open. The words are the
+ * kit's (`stateLine` of @nano133/nanoterra/engine):
  *
  *   body=ff8a3d       the body's colour, six hex digits with no "#"
  *   hat=cap           none, cap, beanie, crown or tophat
