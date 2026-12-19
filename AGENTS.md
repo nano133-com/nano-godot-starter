@@ -23,10 +23,10 @@ code (`web/src/client`), never in the game's scripts.**
 | `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`. A game uses it; a game seldom changes it. |
 | `godot/addons/nano_page/nano_body.gd` | `NanoBody` (a `class_name`): draws the body that the page gives (the kit's character) as a mesh with a `Skeleton3D`. It tells the page a `body` line (`ok=1` or `ok=0`). See "The player's character". |
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts: it loads every `.gd` file of the project and counts the ones that do not compile. `npm run godot` runs it. |
-| `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The editor plugin "Nano Page": turned on (Project Settings, Plugins), it adds the autoload `NanoPage`. The starter's `project.godot` lists the autoload already. |
+| `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The editor plugin "Nano Page": turned on (Project Settings, Plugins), it adds the autoload `NanoPage`. The starter's `project.godot` lists the autoload already, and turns the plugin on too (`[editor_plugins]`). A game needs only the autoload line ("In a game of your own"). |
 | `godot/starter_game.gd` | The example game. `_read` applies the page's line (the body's colour, the hat, the pause) and says the `worn` line back. Safe to change. |
 | `godot/main.tscn` | The scene: one node with `starter_game.gd`. The game makes the camera, the light and the shapes in code. |
-| `godot/project.godot` | The project: the Compatibility renderer, the autoload, no engine logo (`boot_splash`), the icon. |
+| `godot/project.godot` | The project: the Compatibility renderer, the autoload, the plugin turned on, no engine logo (`boot_splash`), the icon. |
 | `godot/export_presets.cfg` | The export preset "Web": `variant/thread_support=false`, and `exclude_filter="build/*, web/*"`. See "Never change". |
 | `godot/icon.png` | The starter's own icon and splash picture. No Godot logo ships. |
 | `godot/build/` | The export's result. Never commit it, nor the editor's work folder `godot/.godot`. |
@@ -176,7 +176,12 @@ And it does three things in the project:
   NanoPage="*res://addons/nano_page/nano_page.gd"
   ```
 
-  We wrote the line by hand. We did not turn the plugin on in an editor window.
+  The line is all that a game needs. The starter's `project.godot` also turns the plugin on (`[editor_plugins]`); a
+  game of your own may leave it off (Project Settings, Plugins then shows "Nano Page" as off, and that is right) or
+  turn it on. The plugin works in the editor only: turned on, it writes the same autoload line when the project has
+  none, and adds nothing else to the game. Turned off again, it takes the autoload out (`_disable_plugin` in
+  `plugin.gd`): write the line again then. We wrote the line by hand. We did not turn the plugin on or off in an
+  editor window.
 - **The export preset "Web"** (Project, Export, Add, Web), with these settings, as `export_presets.cfg` of the
   starter has them: thread support off (`variant/thread_support=false`), extensions support off, the export path
   `build/index.html`, and "Filters to exclude" `build/*, web/*`. `npm run godot` exports the preset named `Web`
