@@ -226,6 +226,13 @@ Nanoterra character is not in this line: the page gives that body to the game by
 - In test mode, `#record=<number>,<number>` in the address shows the Nanoterra character of that packed record
   (`recordFromAddress` in `src/client/main.ts`). It can name a body and nothing else. We did not try it with this
   starter.
+- `npm run pixel -- <picture.png> <x> <y> [size]` reads the colour of a picture: the median of each channel in a box
+  whose top left corner is at x, y (the picture's pixels), 10 × 10 when no size is given. It prints one line,
+  `PIXEL x=1000 y=500 size=10 median=539d53`, or `PIXEL refused: ` and why, with exit code 1. It reads the PNG
+  pictures that a browser takes (8 bits a channel, RGB or RGBA, not interlaced) with Node alone: the computer needs no
+  image tool (`scripts/pixel.mjs`). The light of a game is measured with it (the top `AGENTS.md`, "The light in a game
+  of your own"). On the three boxes of two lab pictures it gave the same colours as another reader (`aaffa4`,
+  `aaffa3`, `abffa5` and `539d53`, `539d53`, `549e54`).
 - We drove a headless Chrome at four sizes: 390 × 844 and 844 × 390 (a phone, with touch), 1024 × 1366 (a tablet,
   with touch) and 1440 × 900. The console had no error at any of them.
 

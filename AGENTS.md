@@ -38,6 +38,7 @@ code (`web/src/client`), never in the game's scripts.**
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its character (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/scripts/build-godot.mjs` | `npm run godot`: the check of the scripts and the Web export, with one result line. |
 | `web/scripts/godot-project.mjs` | Where the Godot project is, seen from `web`. |
+| `web/scripts/pixel.mjs` | `npm run pixel`: the median colour of a box of a picture, for the light ("The light in a game of your own"). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
 | `web/public/game/` | A copy of the Godot build (`npm run game` writes it). Never commit it. |
 | `web/.gdignore` | An empty file: it keeps the editor from reading the `web` folder as the game's files. Keep it. |
@@ -456,14 +457,18 @@ through the tonemap twice (read in the engine's source: the sky's radiance map i
 
 Leave the ambient light as it is. Find the part by pictures: build, take a 1440 × 900 picture, and read the median
 colour of a 10 × 10 box on a sunlit side of one plain paint that shows most (often the ground; for a texture, put a
-plain grey box there while you measure, and take it out before the last build). Change the part by 0.05 until that colour is within 10 of its paint on
-each channel. A lab game with a sky, the Filmic tonemap and a sun of energy 1 with shadows came to 0.33: its grass
-`5c9e4d` showed `a9ffa3` before and `55a155` after. Its editor keeps its own look, which with Filmic is lighter than
-the paint (calculated, not seen). A glow brighter than 1 (an emission's colour times its `emission_energy_multiplier`)
-draws white in the web build: a lab game's yellow fireflies of emission 3 were white dots (`ffffff`), with its Filmic
-before the fix and with Linear after it. Not tested: more than one light with shadows, an `OmniLight3D` or a
-`SpotLight3D` with shadows, the ACES and AgX tonemaps, a `PhysicalSkyMaterial`, a sun that a script changes while the
-game runs (the duplicate does not follow it), Safari, Firefox and a phone. Look at a picture after a change to a light.
+plain grey box there while you measure, and take it out before the last build). In `web/`,
+`npm run pixel -- <picture.png> <x> <y>` reads it: one line, `PIXEL x=1000 y=500 size=10 median=539d53` (the box's
+top left corner at x, y, in the picture's pixels; a fourth number is another size). It needs no image tool: Node
+reads the picture (a browser's PNG, 8 bits a channel, RGB or RGBA). Change the part by 0.05 until that colour is
+within 10 of its paint on each channel. A lab game with a sky, the Filmic tonemap and a sun of energy 1 with shadows
+came to 0.33: its grass `5c9e4d` showed `a9ffa3` before and `55a155` after. Its editor keeps its own look, which with
+Filmic is lighter than the paint (calculated, not seen). A glow brighter than 1 (an emission's colour times its
+`emission_energy_multiplier`) draws white in the web build: a lab game's yellow fireflies of emission 3 were white dots
+(`ffffff`), with its Filmic before the fix and with Linear after it. Not tested: more than one light with shadows, an
+`OmniLight3D` or a `SpotLight3D` with shadows, the ACES and AgX tonemaps, a `PhysicalSkyMaterial`, a sun that a script
+changes while the game runs (the duplicate does not follow it), Safari, Firefox and a phone. Look at a picture after a
+change to a light.
 
 **The engine hears a key only while its canvas has the focus.** Godot's page gives the canvas the focus at the start
 (`html/focus_canvas_on_start=true` in the export preset): the space bar hopped with no click. A sheet of the page

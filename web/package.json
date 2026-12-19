@@ -10,6 +10,7 @@
     "godot": "node scripts/build-godot.mjs",
     "game": "node scripts/put-game.mjs",
     "player": "node scripts/test-player.mjs",
+    "pixel": "node scripts/pixel.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local",
     "up": "node scripts/dev-server.mjs up",
     "down": "node scripts/dev-server.mjs down",
