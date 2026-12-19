@@ -57,7 +57,7 @@ no key.
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts that `npm run godot` runs before an export | They come with the folder |
 | `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The plugin: turned on in the editor, it adds the autoload `NanoPage` | They come with the folder |
 | `godot/export_presets.cfg` | The export preset "Web": threads off | Make the same preset in your project |
-| `godot/starter_game.gd` | The example game: a character on a small island. Tap to hop. | Read how it uses the bridge. Do not copy it. |
+| `godot/starter_game.gd` | The example game: a character on a small island. Tap to hop. Its words sit under the page's keys on every screen (`NanoPage.page_to_viewport`) | Read how it uses the bridge. Do not copy it. |
 | `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder into your project, beside `project.godot`; set its names |
 
 For a game that exists already, [`AGENTS.md`](AGENTS.md) has the whole list: "In a game of your own".

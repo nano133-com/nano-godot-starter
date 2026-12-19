@@ -1,12 +1,13 @@
 extends Node3D
-## The example game: one character on a small island. A tap, a click or the space bar makes it hop.
+## The example game: one character on a small island. A tap, a click or the space bar makes it hop, and the words at the
+## top right count the hops.
 ## It is here to show a bought look on a character: the page's line of state gives the body's colour and the hat
 ## (NanoPage.changed), and the game says back what it shows (the "worn" line). When the page gives a body (the
 ## nano133 kit's character: the one a player has on Nanoterra), the game draws that in place of its own (NanoBody).
 ## Change or replace all of it.
 ##
-## The scene file holds one node: this script makes the camera, the light and every shape, so that the whole game
-## can be read in one file. A game made in the editor keeps its own scene and takes only `_read` from here.
+## The scene file holds one node: this script makes the camera, the light, every shape and the words, so that the whole
+## game can be read in one file. A game made in the editor keeps its own scene and takes only `_read` from here.
 
 # The four hat words of the kit's looks ("none" for no hat). The game leaves out a word that it does not know.
 const HATS := ["cap", "beanie", "crown", "tophat"]
@@ -34,6 +35,8 @@ var _wants_hop := false
 var _clock := 0.0
 var _camera: Camera3D
 var _aspect := 0.0
+var _words: Label
+var _hops := 0
 # One mesh for each shape, made once. The sizes are plain: a ball and a box 1 wide, a post and a pill 2 tall and 1 wide.
 var _meshes := {}
 
@@ -86,6 +89,19 @@ func _ready() -> void:
 	# The page's body, as tall as the game's own. The kit's character faces +z, as this game's does.
 	_nano_body = NanoBody.make(_character, 2.17)
 	_nano_body.shown_changed.connect(_show_body)
+
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	add_child(hud)
+	_words = Label.new()
+	_words.name = "Hops"
+	_words.text = "Hops: 0"
+	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_words.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_words.add_theme_color_override("font_color", Color.html("12283a"))
+	hud.add_child(_words)
+	_place_words()
+	get_viewport().size_changed.connect(_place_words)
 
 	NanoPage.changed.connect(_read)
 	_read(NanoPage.line)
@@ -203,6 +219,22 @@ func _fit_camera() -> void:
 	_camera.fov = clampf(rad_to_deg(2.0 * atan(across)), CAMERA_FOV, FOV_LIMIT)
 
 
+## The page's keys sit over the game at the top right, 10 page pixels from the edge, and reach 58 page pixels down. The
+## words go just under them on every screen: 70 page pixels down, 10 from the right edge, 20 page pixels tall. A
+## Control's place is in the viewport's pixels, and NanoPage.page_to_viewport turns the page's pixels into them.
+func _place_words() -> void:
+	var top := NanoPage.page_to_viewport(Vector2(0, 70))
+	# The viewport's pixels for one page pixel, across and down.
+	var one := NanoPage.page_to_viewport(Vector2(1, 1)) - NanoPage.page_to_viewport(Vector2.ZERO)
+	_words.add_theme_font_size_override("font_size", roundi(20.0 * one.y))
+	_words.anchor_left = 1.0
+	_words.anchor_right = 1.0
+	_words.offset_right = -10.0 * one.x
+	_words.offset_left = _words.offset_right
+	# In a black bar (stretch "keep" on a phone) the point is above the viewport: the words then start at its top.
+	_words.offset_top = maxf(0.0, top.y)
+
+
 func _process(delta: float) -> void:
 	_fit_camera()
 	# The game waits while a sheet of the page is open. It still hears the page, so "sheet=0" starts it again.
@@ -212,6 +244,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if _wants_hop and _hop <= 0.0:
 		_hop_speed = 5.5
+		_hops += 1
+		_words.text = "Hops: %d" % _hops
 	_wants_hop = false
 	_hop_speed -= 16.0 * delta
 	_hop = maxf(0.0, _hop + _hop_speed * delta)

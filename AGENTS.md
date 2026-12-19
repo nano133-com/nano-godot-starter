@@ -20,13 +20,13 @@ code (`web/src/client`), never in the game's scripts.**
 
 | Path | What |
 |---|---|
-| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`. A game uses it; a game seldom changes it. |
+| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`, `page_to_viewport` (a point of the page in the viewport's pixels). A game uses it; a game seldom changes it. |
 | `godot/addons/nano_page/nano_body.gd` | `NanoBody` (a `class_name`): draws the body that the page gives (the kit's character) as a mesh with a `Skeleton3D`. It tells the page a `body` line (`ok=1` or `ok=0`). See "The player's character". |
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts: it loads every `.gd` file of the project and counts the ones that do not compile. `npm run godot` runs it. |
 | `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The editor plugin "Nano Page": turned on (Project Settings, Plugins), it adds the autoload `NanoPage`. The starter's `project.godot` lists the autoload already, and turns the plugin on too (`[editor_plugins]`). A game needs only the autoload line ("In a game of your own"). |
-| `godot/starter_game.gd` | The example game. `_read` applies the page's line (the body's colour, the hat, the pause) and says the `worn` line back. Safe to change. |
-| `godot/main.tscn` | The scene: one node with `starter_game.gd`. The game makes the camera, the light and the shapes in code. |
-| `godot/project.godot` | The project: the Compatibility renderer, the autoload, the plugin turned on, no engine logo (`boot_splash`), the icon. |
+| `godot/starter_game.gd` | The example game. `_read` applies the page's line (the body's colour, the hat, the pause) and says the `worn` line back; `_place_words` puts its words under the page's keys. Safe to change. |
+| `godot/main.tscn` | The scene: one node with `starter_game.gd`. The game makes the camera, the light, the shapes and the words in code. |
+| `godot/project.godot` | The project: the Compatibility renderer, the autoload, the plugin turned on, no engine logo (`boot_splash`), the icon. No stretch mode (`disabled`). |
 | `godot/export_presets.cfg` | The export preset "Web": `variant/thread_support=false`, and `exclude_filter="build/*, web/*"`. See "Never change". |
 | `godot/icon.png` | The starter's own icon and splash picture. No Godot logo ships. |
 | `godot/build/` | The export's result. Never commit it, nor the editor's work folder `godot/.godot`. |
@@ -190,8 +190,8 @@ And it does three things in the project:
 - **The Compatibility renderer** (`renderer/rendering_method="gl_compatibility"` in `project.godot`). It is the one
   that we ran in a browser.
 
-**Do not copy** `starter_game.gd` (the example game: read `_ready`, `_read`, `_build_hat`, `_part` and `_show_body`,
-and write the same in the game's own script), `main.tscn`, `project.godot` or `icon.png`.
+**Do not copy** `starter_game.gd` (the example game: read `_ready`, `_read`, `_build_hat`, `_part`, `_show_body` and
+`_place_words`, and write the same in the game's own script), `main.tscn`, `project.godot` or `icon.png`.
 
 **The `web` folder goes inside the Godot project, beside `project.godot`.** It finds the project itself
 (`web/scripts/godot-project.mjs`): the folder above it when that folder holds `project.godot`, else `../godot` (the
@@ -336,10 +336,42 @@ in the top right corner, or across the top of a narrow screen, must move them in
 build, so look before the build. The keys reach 58 page pixels down (`web/src/client/style.css`: 10 from the top, and
 48 tall): start the game's words 70 page pixels down or more. For a signed-in player the third key shows the address
 and is wider: at a phone's width the keys then go from the left edge to 10 pixels from the right one (for a visitor
-they start at 103 of 390), so move the words at the top left too. The engine does not count page pixels: a
-`Control`'s place is in the viewport's pixels. The height of `get_viewport().get_visible_rect().size` over the
-page's `window.innerHeight` gives the viewport pixels for one page pixel. We did not measure that number in this
-starter (its game draws no words): measure it in your game, on a phone's screen too.
+they start at 103 of 390), so move the words at the top left too.
+
+**Place the words from the script, with `NanoPage.page_to_viewport`.** The engine does not count page pixels: a
+`Control`'s place is in the viewport's pixels, and one page pixel is a different number of them on each screen (the
+table). `NanoPage.page_to_viewport(point)` turns a point of the page (CSS pixels from its top left corner) into a
+point of the game's main viewport at the window's size now, for the stretch modes `disabled` and `canvas_items` (with
+`expand` or `keep`). A size, such as a font's, is the difference of two points. The window's size changes (a phone
+turns), so place the words again then. The starter's `_place_words` puts its words 70 page pixels down, 10 from the
+right edge and 20 page pixels tall on every screen. For a game's score:
+
+```gdscript
+func _place_words() -> void:   # in _ready: _place_words(), then get_viewport().size_changed.connect(_place_words)
+	var top := NanoPage.page_to_viewport(Vector2(0, 70)).y   # 70 page pixels down, in the viewport's pixels
+	$HUD/Score.offset_top = maxf(0.0, top)   # below 0: the point is in a black bar of "keep"
+```
+
+| Stretch mode (`window/stretch/`) | Screen (page pixels) | Viewport pixels for one page pixel | 70 page pixels down is |
+|---|---|---|---|
+| `disabled` (the starter's) | any, with `devicePixelRatio` 1 | 1 | 70 |
+| `disabled` | 390 × 844 with `devicePixelRatio` 3, as a phone | 3 | 210 |
+| `canvas_items`, `expand`, 1152 × 648 | 1440 × 900 | 0.8 | 56 |
+| `canvas_items`, `expand`, 1152 × 648 | 390 × 844 | 2.95 | 207 |
+| `canvas_items`, `keep`, 1152 × 648 | 1440 × 900: a black bar 45 page pixels tall at the top | 0.8 | 20 |
+| `canvas_items`, `keep`, 1152 × 648 | 390 × 844: a black bar 313 page pixels tall at the top | 2.95 | below 0, in the bar |
+
+How we know. A test page of Godot 4.8 in headless Chrome, at these screens and at `devicePixelRatio` 1, 2 and 3: on
+the web `DisplayServer.window_get_size()` is the canvas in device pixels (the page's size times `devicePixelRatio`),
+`DisplayServer.screen_get_scale()` is `devicePixelRatio`, and the viewport's `get_screen_transform()` holds the
+stretch and the black bars. Bars that the function placed from page pixel 58 to 70 showed from 58 to 70 in the
+pictures (with `canvas_items`, at most one device pixel higher), and a click on a point of the page reached the game's
+`_input` at the point that the function gives. The starter's words: the keys end at 58 page pixels, and the letters of
+"Hops" show from about 78 to 97, not covered, at 1440 × 900, 390 × 844 and 390 × 844 with `devicePixelRatio` 3, for a
+visitor and for a signed-in player. The same in a copy of the starter built with `canvas_items` and `expand`, also
+after the window changed from 1440 × 900 to 390 × 844; with `keep` the words started at the top of the game, under the
+bar. Not run: a real phone, Safari, a phone's notch (the keys then sit lower, by `env(safe-area-inset-top)`), the
+stretch mode `viewport`, and words inside a `SubViewport`.
 
 **A narrow screen and the camera.** A `Camera3D`'s `fov` is the view from the top of the screen to the bottom (its
 Keep Aspect is Keep Height by default), so on an upright phone a 3D view is narrow. `_fit_camera` in `starter_game.gd`

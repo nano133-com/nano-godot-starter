@@ -119,6 +119,17 @@ func focus_game() -> void:
 		canvas.focus()
 
 
+## A point of the page (CSS pixels from the page's top left corner: where the page's keys are) as a point of the
+## game's main viewport (where a Control of the scene or of a CanvasLayer goes), at the window's size now. Ask again
+## when the size changes (get_viewport().size_changed). It holds the stretch mode: none ("disabled"), and
+## "canvas_items" with "expand" or "keep" (a point in a black bar is outside the viewport: below 0 or past its size).
+## A size, as a font's: the difference of two points.
+func page_to_viewport(page: Vector2) -> Vector2:
+	# On the web the window is the canvas in device pixels, the page's size times devicePixelRatio, and the screen's
+	# scale is devicePixelRatio. The screen transform takes the viewport to the window: the stretch and the black bars.
+	return get_viewport().get_screen_transform().affine_inverse() * (page * DisplayServer.screen_get_scale())
+
+
 ## The word of a key in a line: word("body=ff8a3d hat=cap", "hat") is "cap". None: "".
 func word(from: String, key: String) -> String:
 	for part in from.split(" "):
