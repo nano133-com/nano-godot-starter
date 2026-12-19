@@ -247,6 +247,36 @@ leaves both folders out of the pack too (`exclude_filter`).
   `release_keys()`, and stood still after `release_keys([KEY_I])`. The starter's own game asks for no held key: its
   `_read` calls `release_keys()` as the model, and `_process` clears its one wish to hop while a sheet is open.
 
+**A game that runs in more than one script pauses with Godot's own pause.** The starter's game waits in its one
+`_process`. A game with a `Timer`, or with a character that moves in a script of its own, can pause the whole tree from
+the reader: `get_tree().paused` stops `_process`, `_physics_process`, the input calls (Godot's page "Pausing games")
+and each `Timer` of every node with the default `process_mode`. The reader still hears `sheet=0`: the page calls
+`NanoPage` through the bridge, not in a frame, `nano_page.gd` has no `_process`, and a pause does not stop the signal
+`changed`. A pause keeps a held key held, so keep `release_keys` and the forgotten touch. A `NanoBody` draws in its own
+`_process`: give it `process_mode = Node.PROCESS_MODE_ALWAYS`, else a shirt worn in the Shop shows only when the sheet
+closes. A game with a pause menu of its own (one that sets `get_tree().paused`) gets its own pause back when the sheet
+closes:
+
+```gdscript
+var _paused_before := false   # with the script's other variables
+
+if sheet and not _sheet:   # in the reader: a sheet opens now
+	NanoPage.release_keys([KEY_W, KEY_A, KEY_S, KEY_D])
+	_paused_before = get_tree().paused   # the game's own pause menu may be open
+	get_tree().paused = true
+elif _sheet and not sheet:   # the sheet closed: the game that the player paused stays paused
+	get_tree().paused = _paused_before
+```
+
+We ran it in headless Chrome at 1440 × 900, in a lab game whose clock is a `Timer` and whose character walks in its
+own `_physics_process` (S by `Input.is_physical_key_pressed`): S held, the Shop opened, S held 2.5 seconds more and let
+go in the sheet. While the sheet was open the clock stood still (43.19 seconds left) and so did the character; after
+the Shop closed the clock went on (2.9 seconds in 3), the character stood still, and D with no click walked. Without
+`release_keys` the character walked on to the field's edge. With the game paused by a key of its own, the Shop opened
+and closed and the game stayed paused until that key came again. In the starter's game with this pause, the body of a
+look worn in the Shop came 2.8 seconds after the game's `worn` line, when the sheet closed; with
+`PROCESS_MODE_ALWAYS` on the `NanoBody`, 9 ms after it.
+
 **What `test/page.test.ts` asks of the game's scripts.** It does not run them. It reads every `.gd` file of the
 project as one text (any folder; a folder with a `.gdignore` file, a folder whose name starts with a dot, and
 `node_modules` are left out), and it looks for pieces of text. A quotation mark below is either kind: `'` or `"`.
