@@ -52,7 +52,7 @@ no key.
 
 | Folder | What | For your own game |
 |---|---|---|
-| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the game's lines as `nano-game` events | Copy the folder `addons/nano_page` into your project |
+| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the game's lines as `nano-game` events | Copy the six files of `addons/nano_page` into your project (not the `.gd.uid` files: [`AGENTS.md`](AGENTS.md)) |
 | `godot/addons/nano_page/nano_body.gd` | `NanoBody`: draws the player's Nanoterra character. The kit builds it in the page (`web/src/client/body.ts`), and the game only draws it. | It comes with the folder; use it if your game shows that character |
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts that `npm run godot` runs before an export | They come with the folder |
 | `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The plugin: turned on in the editor, it adds the autoload `NanoPage` | They come with the folder |

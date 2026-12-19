@@ -159,7 +159,11 @@ The starter is a model. A game that exists already takes these things from the s
 
 | Copy | To | What |
 |---|---|---|
-| The folder `addons/nano_page` (all six files) | `addons/nano_page` in the project | The bridge, the body, the check and the plugin |
+| The six files of `addons/nano_page`: `check.gd`, `check.tscn`, `nano_body.gd`, `nano_page.gd`, `plugin.cfg`, `plugin.gd` | `addons/nano_page` in the project | The bridge, the body, the check and the plugin |
+
+The folder in git holds four more files: a `.gd.uid` beside each of its four scripts, the editor's ids of the starter's
+scripts. Leave them out. Nothing names them (`check.tscn` names its script by its path), and the first `npm run godot`
+writes new ones in the game's project (a lab run on a game of its own saw the four).
 
 And it does three things in the project:
 
