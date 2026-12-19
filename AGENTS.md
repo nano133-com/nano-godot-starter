@@ -450,9 +450,11 @@ colour of a 10 × 10 box on a sunlit side of one plain paint that shows most (of
 plain grey box there while you measure, and take it out before the last build). Change the part by 0.05 until that colour is within 10 of its paint on
 each channel. A lab game with a sky, the Filmic tonemap and a sun of energy 1 with shadows came to 0.33: its grass
 `5c9e4d` showed `a9ffa3` before and `55a155` after. Its editor keeps its own look, which with Filmic is lighter than
-the paint (calculated, not seen). Not tested: more than one light with shadows, an `OmniLight3D` or a `SpotLight3D`
-with shadows, the ACES and AgX tonemaps, a `PhysicalSkyMaterial`, a sun that a script changes while the game runs (the
-duplicate does not follow it), Safari, Firefox and a phone. Look at a picture after a change to a light.
+the paint (calculated, not seen). A glow brighter than 1 (an emission's colour times its `emission_energy_multiplier`)
+draws white in the web build: a lab game's yellow fireflies of emission 3 were white dots (`ffffff`), with its Filmic
+before the fix and with Linear after it. Not tested: more than one light with shadows, an `OmniLight3D` or a
+`SpotLight3D` with shadows, the ACES and AgX tonemaps, a `PhysicalSkyMaterial`, a sun that a script changes while the
+game runs (the duplicate does not follow it), Safari, Firefox and a phone. Look at a picture after a change to a light.
 
 **The engine hears a key only while its canvas has the focus.** Godot's page gives the canvas the focus at the start
 (`html/focus_canvas_on_start=true` in the export preset): the space bar hopped with no click. A sheet of the page
