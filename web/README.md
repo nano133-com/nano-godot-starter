@@ -128,7 +128,9 @@ shares the local database with the first: keep one.
 
 `npm run game` takes the folder that the Godot build makes (`npm run godot`): `../build` in a game of your own (this
 folder inside the Godot project), and `../godot/build` in the starter. It prints the folder that it took, after the
-number of files and their size: `9 files, 8.0 MB, from ../godot/build in public/game`. Its MB is 1,000,000 bytes.
+number of files and their size: `9 files, 8.0 MB, from ../godot/build in public/game` for the starter. Its MB is
+1,000,000 bytes. The size depends on the game: the engine is the same, the pack and the pictures are the game's (a lab
+game with a pack of 40 KB: `9 files, 8.1 MB, from ../build in public/game`).
 `npm run game -- --from <folder>` takes a build from another folder, for example one copied from another computer.
 The folder must have `index.html` at its top, with `index.js`, `index.wasm` and `index.pck` beside it: so the export's
 path must end in `index.html`. The build is not in git: it is a build result, and it holds Godot's engine.

@@ -158,8 +158,9 @@ Good to know about the build:
   `--quit-after 600 res://addons/nano_page/check.tscn`, then `--export-release "Web" build/index.html`. The export's
   own output is in `godot/build/export.log`.
 - **The sizes.** The engine, `index.wasm`, is 32.0 MB, and 7.7 MB packed with Brotli. `index.js` is 0.28 MB. The
-  starter's own game, `index.pck`, is 22 KB. `npm run game` prints `9 files, 8.0 MB`: that is what goes online, and
-  what a player's browser downloads. The engine is the same size for every game of this Godot version.
+  starter's own game, `index.pck`, is 22 KB. For the starter `npm run game` prints `9 files, 8.0 MB`: that is what
+  goes online, and what a player's browser downloads. The engine is the same size for every game of this Godot
+  version; the rest depends on the game, its pack and its pictures (a lab game with a pack of 40 KB: `8.1 MB`).
 - **What we did not run:** the build on Windows or Linux, a build with the project open in the editor's window, and a
   Godot version other than 4.8.
 
