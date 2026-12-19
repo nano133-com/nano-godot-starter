@@ -95,8 +95,17 @@ npm run down        # stops it
 npm run check       # the type checks, the tests and the build: run it before every commit (under a minute on our Mac)
 ```
 
-`npm install` can print a count of vulnerabilities (with `npm audit fix --force`) and a warning about install
-scripts. Do not run the audit fix: it changes the packages. Go on to the next command.
+`npm install` can print two notes. Neither needs an action: go on to the next command.
+
+- A count of vulnerabilities, with `npm audit fix --force`. Do not run the audit fix: it changes the packages.
+- A warning about install scripts. npm 11.19 (ours) prints it in two kinds of line: first
+  `3 packages have install scripts not yet covered by allowScripts:`, then one line for each package with its script,
+  as `workerd@1.20261006.1 (postinstall: node install.js)` (esbuild and workerd, the tools of the local server, and
+  fsevents on a Mac). The first line means that this folder's `package.json` has no `allowScripts` list, npm's new list
+  of the packages whose scripts may run. Each other line names a package and the script that it has (`postinstall`
+  runs after the package is in place). With npm 11.19 the scripts still ran: esbuild and workerd put their programs
+  in place. Do not run `npm install-scripts approve` or `deny`: each writes an `allowScripts` list into
+  `package.json`. npm 11.9 prints no such warning.
 
 `npm run godot` needs Godot 4.8 (the standard build) with its Web export templates. It finds the editor's program
 by `--godot <program>`, the `GODOT` environment variable, `godot` in the PATH, or the usual place of the macOS app.
@@ -226,8 +235,9 @@ in `src/worker/warm.ts`; the two values named `seed` in `test/scheme.test.ts` (t
 scheme: each comes from the public number `prf` beside it and the texts of `src/shared/scheme.ts`, the file is the
 same in the public starter, and they are nobody's wallet); and the keys and tokens that the tests make new at each
 run. `npm install` can print a count
-of vulnerabilities (with `npm audit fix --force`) and a warning about install scripts: do not run the audit fix,
-which changes the packages. Go on to the check.
+of vulnerabilities (with `npm audit fix --force`) and a warning about install scripts ("not yet covered by
+allowScripts"; "Run it on this computer" says what it means): do not run the audit fix, which changes the packages,
+and do not approve the scripts. Go on to the check.
 
 Once:
 
