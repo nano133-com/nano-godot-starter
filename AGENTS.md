@@ -388,7 +388,12 @@ page builds no body, and a `NanoBody` in the game never shows.
   newest on `<html data-game-body>`. We saw both: `ok=1 toon=10596 bones=28` for the kit's first body, and after a
   body that was not one (`ok=0`) the game's own character showed again, with the hat on its own head.
 - **`moves(speed, in_air, speed_up)`**: call it each frame. The speed over the ground and the speed upward, in the
-  same units as `height` a second, and whether the character is in the air. They go to the page, for the kit's walk.
+  units of `parent` a second (the units of `height`, not heights a second: metres a second for most games; for a
+  character node with a scale, divide the world speed by that scale, as for `height`), and whether the character is
+  in the air. `moves` divides both speeds by the `NanoBody` node's scale, which turns them into the body's own units
+  (metres of the kit's character), and they go to the page, for the kit's walk. A lab game with
+  `NanoBody.make(player, 1.75)` and a walk of 5 metres a second sent 6.54 (`window.nanoGodot.motion[0]`): the kit's
+  first body is 2.29 tall in its own units, so the node's scale is 1.75 / 2.29, and 5 / 0.764 is 6.54.
   A game with no jump gives `false` and `0.0`. The page goes on with the motion that it got last: when `sheet=1` comes,
   tell it once that the character stands still (both speeds 0), as `_read` in `starter_game.gd` does, else a body that
   walked walks on the spot behind the sheet. A game that pauses the tree for a sheet: "In a game of your own".
