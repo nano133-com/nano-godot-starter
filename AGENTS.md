@@ -193,6 +193,15 @@ And it does three things in the project:
 **Do not copy** `starter_game.gd` (the example game: read `_ready`, `_read`, `_build_hat`, `_part`, `_show_body` and
 `_place_words`, and write the same in the game's own script), `main.tscn`, `project.godot` or `icon.png`.
 
+**No Godot logo while the game loads.** A project's splash picture is Godot's logo until `boot_splash/image` names
+another, and the export writes it as `build/index.png` with `boot_splash/show_image=false` too: `npm run game` then
+ships the logo (in a lab game: 800 × 600, 21 KB). So set both in `project.godot`, under `[application]`:
+`boot_splash/show_image=false`, and `boot_splash/image` to the game's own picture, the one of `config/icon`. An SVG
+works: with `boot_splash/image="res://icon.svg"` (a 128 × 128 SVG) the export wrote `index.png` as that picture,
+128 × 128, the same file as `index.icon.png`, and `build/export.log` had no error. While the engine loads, the page
+shows no picture: the colour of `boot_splash/bg_color` (Godot's dark grey `242424` when the project sets none) and a
+progress bar. Not run: an SVG picked in the editor's Project Settings window, and `show_image=true` with an SVG.
+
 **The `web` folder goes inside the Godot project, beside `project.godot`.** It finds the project itself
 (`web/scripts/godot-project.mjs`): the folder above it when that folder holds `project.godot`, else `../godot` (the
 starter's own layout). `npm run godot` then builds that project into `<project>/build`, `npm run game` takes that
