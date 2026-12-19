@@ -125,7 +125,9 @@ func focus_game() -> void:
 ## walking after the sheet closes. It sends a key-up for each key of the project's actions (the Input Map, the ui_
 ## ones too) and for each key in `keys`, and lets go of every action. Give it the keys that the game asks for by name:
 ## the engine's own actions hold some letters (D, with Ctrl) and not others (S). A held touch is the game's own:
-## forget it in the reader.
+## forget it in the reader. The key-ups reach the game's scripts at once, so a script that keeps its own flag for a key
+## (from _input) hears them too: call it before the reader pauses the tree (get_tree().paused), because a paused script
+## hears no input.
 func release_keys(keys: Array = []) -> void:
 	var held := {}
 	for key in keys:
@@ -145,6 +147,9 @@ func release_keys(keys: Array = []) -> void:
 		up.key_label = key
 		up.pressed = false
 		Input.parse_input_event(up)
+	# The engine keeps parsed events until its next frame. By then the reader may have paused the tree, and a paused
+	# node gets no _input: send them now.
+	Input.flush_buffered_events()
 
 
 ## A point of the page (CSS pixels from the page's top left corner: where the page's keys are) as a point of the

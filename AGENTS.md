@@ -228,8 +228,9 @@ leaves both folders out of the pack too (`exclude_filter`).
   `NanoPage.release_keys()` in the reader when `sheet=1` comes, forget a held touch there (the game keeps its own),
   and take no key-down and no touch while the sheet is open. `release_keys` sends a key-up for each key of the
   project's actions (`Input.parse_input_event` with an `InputEventKey`: `pressed` false, `keycode`,
-  `physical_keycode` and `key_label` set) and lets go of every action (`Input.action_release`). Give it the keys that
-  the game asks for by name and that no action of the Input Map has:
+  `physical_keycode` and `key_label` set) and lets go of every action (`Input.action_release`). It sends the key-ups
+  at once (`Input.flush_buffered_events`), so a script that keeps its own flag for a key (from `_input`) hears them
+  too. Give it the keys that the game asks for by name and that no action of the Input Map has:
 
   ```gdscript
   if sheet and not _sheet:   # in the reader: a sheet opens now
@@ -252,20 +253,27 @@ leaves both folders out of the pack too (`exclude_filter`).
 the reader: `get_tree().paused` stops `_process`, `_physics_process`, the input calls (Godot's page "Pausing games")
 and each `Timer` of every node with the default `process_mode`. The reader still hears `sheet=0`: the page calls
 `NanoPage` through the bridge, not in a frame, `nano_page.gd` has no `_process`, and a pause does not stop the signal
-`changed`. A pause keeps a held key held, so keep `release_keys` and the forgotten touch. A `NanoBody` draws in its own
-`_process`: give it `process_mode = Node.PROCESS_MODE_ALWAYS`, else a shirt worn in the Shop shows only when the sheet
-closes. A game with a pause menu of its own (one that sets `get_tree().paused`) gets its own pause back when the sheet
-closes:
+`changed`. A pause keeps a held key held, so keep `release_keys` and the forgotten touch, and call `release_keys`
+before the pause: a paused script hears no input, so a key-up sent after it never reaches a script that keeps its own
+flag for that key. A `NanoBody` (the Nanoterra character) draws in its own `_process`, from the motion that the game
+gave it last. So when `sheet=1` comes, give it `process_mode = Node.PROCESS_MODE_ALWAYS` (else a shirt worn in the Shop
+shows only when the sheet closes) and tell it that the character stands still (`moves` with both speeds 0: else it
+walks on the spot behind the sheet), and give it `Node.PROCESS_MODE_INHERIT` again when the sheet closes (else it walks
+on the spot in the game's own pause too). A game with a pause menu of its own (one that sets `get_tree().paused`) gets
+its own pause back when the sheet closes:
 
 ```gdscript
 var _paused_before := false   # with the script's other variables
 
 if sheet and not _sheet:   # in the reader: a sheet opens now
-	NanoPage.release_keys([KEY_W, KEY_A, KEY_S, KEY_D])
+	NanoPage.release_keys([KEY_W, KEY_A, KEY_S, KEY_D])   # before the pause
 	_paused_before = get_tree().paused   # the game's own pause menu may be open
 	get_tree().paused = true
+	_nano_body.process_mode = Node.PROCESS_MODE_ALWAYS   # with the Nanoterra character only
+	_nano_body.moves(0.0, false, 0.0)
 elif _sheet and not sheet:   # the sheet closed: the game that the player paused stays paused
 	get_tree().paused = _paused_before
+	_nano_body.process_mode = Node.PROCESS_MODE_INHERIT   # with the Nanoterra character only
 ```
 
 We ran it in headless Chrome at 1440 × 900, in a lab game whose clock is a `Timer` and whose character walks in its
@@ -273,9 +281,15 @@ own `_physics_process` (S by `Input.is_physical_key_pressed`): S held, the Shop 
 go in the sheet. While the sheet was open the clock stood still (43.19 seconds left) and so did the character; after
 the Shop closed the clock went on (2.9 seconds in 3), the character stood still, and D with no click walked. Without
 `release_keys` the character walked on to the field's edge. With the game paused by a key of its own, the Shop opened
-and closed and the game stayed paused until that key came again. In the starter's game with this pause, the body of a
-look worn in the Shop came 2.8 seconds after the game's `worn` line, when the sheet closed; with
-`PROCESS_MODE_ALWAYS` on the `NanoBody`, 9 ms after it.
+and closed and the game stayed paused until that key came again. With S kept in a flag of the character's own script
+(from `_input`), the character walked on to the field's edge after the Shop closed while `release_keys` left its key-ups
+for the engine's next frame (the tree was paused by then); since it sends them at once, it stood still (two runs). In
+the starter's game with this pause, the body of a look worn in the Shop came 2.8 seconds after the game's `worn` line,
+when the sheet closed; with `PROCESS_MODE_ALWAYS` on the `NanoBody`, 9 ms after it. With a walk added for the test (D),
+D held, the Shop opened and D let go in it: with `PROCESS_MODE_ALWAYS` for good, the body walked on the spot behind the
+sheet, and again in the game's own pause with D held; with the code above it stood still in both, and the worn look's
+body came 16 ms after the `worn` line. The starter's own route (`_process` waits, no tree pause) walked on the spot
+behind the sheet too, until `_read` told the body that it stands still.
 
 **What `test/page.test.ts` asks of the game's scripts.** It does not run them. It reads every `.gd` file of the
 project as one text (any folder; a folder with a `.gdignore` file, a folder whose name starts with a dot, and
@@ -326,7 +340,9 @@ page builds no body, and a `NanoBody` in the game never shows.
   body that was not one (`ok=0`) the game's own character showed again, with the hat on its own head.
 - **`moves(speed, in_air, speed_up)`**: call it each frame. The speed over the ground and the speed upward, in the
   same units as `height` a second, and whether the character is in the air. They go to the page, for the kit's walk.
-  A game with no jump gives `false` and `0.0`.
+  A game with no jump gives `false` and `0.0`. The page goes on with the motion that it got last: when `sheet=1` comes,
+  tell it once that the character stands still (both speeds 0), as `_read` in `starter_game.gd` does, else a body that
+  walked walks on the spot behind the sheet. A game that pauses the tree for a sheet: "In a game of your own".
 - **`head`**: a node at the middle of the head, with the head's turn and size. A hat hangs on it.
 - **`hand`**: a node at the right hand's grip. It moves only when `body.ts` asks for the frame
   (`frames: ["hand"]` in `startBody`); the starter does not, so there it stays at the `NanoBody` node's own place.

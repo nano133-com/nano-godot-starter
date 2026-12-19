@@ -136,6 +136,9 @@ func _read(line: String) -> void:
 	if sheet and not _sheet:
 		NanoPage.release_keys()
 		_wants_hop = false
+		# The page goes on with the motion that it got last, and _process gives none while the sheet is open: so the
+		# body is told that the character stands still, else a body that walked would walk on the spot behind the sheet.
+		_nano_body.moves(0.0, _hop > 0.0, 0.0)
 	# A sheet of the page took the focus. When it closes, the page gives the focus to its own key, after this
 	# call: so the canvas takes it a frame later, and the space bar hops again.
 	if _sheet and not sheet:
