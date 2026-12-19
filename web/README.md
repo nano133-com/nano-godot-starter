@@ -229,8 +229,9 @@ Nanoterra character is not in this line: the page gives that body to the game by
 - The game's own half is on `window.nanoGodot`. Its `motion` array is the body's motion: `window.nanoGodot.motion[1]`
   is 1 while the starter's character is in the air. A play script can wait for it after a tap or the space bar.
 - In test mode, `#record=<number>,<number>` in the address shows the Nanoterra character of that packed record
-  (`recordFromAddress` in `src/client/main.ts`). It can name a body and nothing else. We did not try it with this
-  starter.
+  (`recordFromAddress` in `src/client/main.ts`). It can name a body and nothing else. We ran it in a
+  lab game made from this starter: `#record=2359296,1642` showed a character in a blue shirt. `data-game-body` was the
+  same as for the kit's first body (`toon` 10596), so only a picture tells the two apart.
 - `npm run pixel -- <picture.png> <x> <y> [size]` reads the colour of a picture: the median of each channel in a box
   whose top left corner is at x, y (the picture's pixels), 10 × 10 when no size is given. It prints one line,
   `PIXEL x=1000 y=500 size=10 median=539d53`, or `PIXEL refused: ` and why, with exit code 1. It reads the PNG
@@ -363,6 +364,9 @@ builds, so the shape is the game's own; a new shape needs a new Godot build. A n
 the one that a player has on Nanoterra, or the kit's first body for everyone else. The page builds it
 (`src/client/body.ts`: three.js and the kit's character load after the game is on the page, not with the first
 screen) and the game draws it (`addons/nano_page/nano_body.gd` in the project). A look paints its shirt and gives it a hat.
+One case keeps the shirt: under the free look, a player's own Nanoterra character (a player who came from Nanoterra,
+or `#record=` in test mode) keeps the shirt that the player made, and each other look paints over it (`showBody` in
+`src/client/main.ts`). In a lab game the `#record=` character showed its blue shirt under an orange free look.
 With `"own"` the page gives no body: the game shows its own, and a look gives it a colour and a hat.
 
 A look changes how the character looks, and nothing else.
