@@ -119,6 +119,34 @@ func focus_game() -> void:
 		canvas.focus()
 
 
+## Lets go of the keys that the engine holds as pressed. Call it in the reader when "sheet=1" comes: a sheet takes the
+## focus from the canvas, so the key-up of a key that is down then never reaches the engine, and a game that asks for
+## held keys (Input.is_physical_key_pressed, is_key_pressed, is_action_pressed, get_axis, get_vector) would go on
+## walking after the sheet closes. It sends a key-up for each key of the project's actions (the Input Map, the ui_
+## ones too) and for each key in `keys`, and lets go of every action. Give it the keys that the game asks for by name:
+## the engine's own actions hold some letters (D, with Ctrl) and not others (S). A held touch is the game's own:
+## forget it in the reader.
+func release_keys(keys: Array = []) -> void:
+	var held := {}
+	for key in keys:
+		held[int(key)] = true
+	for action in InputMap.get_actions():
+		for event in InputMap.action_get_events(action):
+			var key_event := event as InputEventKey
+			if key_event != null:
+				for key in [key_event.keycode, key_event.physical_keycode, key_event.key_label]:
+					if key != KEY_NONE:
+						held[int(key)] = true
+		Input.action_release(action)
+	for key in held:
+		var up := InputEventKey.new()
+		up.keycode = key
+		up.physical_keycode = key
+		up.key_label = key
+		up.pressed = false
+		Input.parse_input_event(up)
+
+
 ## A point of the page (CSS pixels from the page's top left corner: where the page's keys are) as a point of the
 ## game's main viewport (where a Control of the scene or of a CanvasLayer goes), at the window's size now. Ask again
 ## when the size changes (get_viewport().size_changed). It holds the stretch mode: none ("disabled"), and

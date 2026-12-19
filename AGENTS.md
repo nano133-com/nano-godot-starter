@@ -20,7 +20,7 @@ code (`web/src/client`), never in the game's scripts.**
 
 | Path | What |
 |---|---|
-| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`, `page_to_viewport` (a point of the page in the viewport's pixels). A game uses it; a game seldom changes it. |
+| `godot/addons/nano_page/nano_page.gd` | The game's half of the bridge, the autoload `NanoPage`: it puts `window.nanoGodot` on the page and sends the `nano-game` event. The signal `changed`, `line`, `tell`, and the readers `word`, `color`, `flag`; `hex`, `focus_game`, `release_keys` (lets go of held keys when a sheet opens), `page_to_viewport` (a point of the page in the viewport's pixels). A game uses it; a game seldom changes it. |
 | `godot/addons/nano_page/nano_body.gd` | `NanoBody` (a `class_name`): draws the body that the page gives (the kit's character) as a mesh with a `Skeleton3D`. It tells the page a `body` line (`ok=1` or `ok=0`). See "The player's character". |
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts: it loads every `.gd` file of the project and counts the ones that do not compile. `npm run godot` runs it. |
 | `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The editor plugin "Nano Page": turned on (Project Settings, Plugins), it adds the autoload `NanoPage`. The starter's `project.godot` lists the autoload already, and turns the plugin on too (`[editor_plugins]`). A game needs only the autoload line ("In a game of your own"). |
@@ -212,11 +212,30 @@ leaves both folders out of the pack too (`exclude_filter`).
   `<html data-game-worn>` then means that the character is there. The autoload is ready before any scene's `_ready`.
 - **The hat and the body.** `NanoBody.make` needs the node of the game's character. A hat hangs on the head that
   shows (`_show_body`).
-- **A game that remembers pressed keys forgets them when `sheet=1` comes.** A sheet takes the focus from the canvas,
-  so the key-up may never reach the engine. Clear the pressed keys and a held touch in the reader, and take no
-  key-down and no touch while the sheet is open. The starter's game remembers no key (`_process` clears its one wish
-  to hop while a sheet is open). We did not run a game that remembers keys in Godot: the rule is from the other
-  starters.
+- **A game that asks for held keys lets go of them when `sheet=1` comes.** A sheet takes the focus from the canvas,
+  so the key-up of a key that is down then never reaches the engine: a game that asks `Input.is_physical_key_pressed`,
+  `Input.get_axis` or `Input.is_action_pressed` walks on by itself after the sheet closes. Call
+  `NanoPage.release_keys()` in the reader when `sheet=1` comes, forget a held touch there (the game keeps its own),
+  and take no key-down and no touch while the sheet is open. `release_keys` sends a key-up for each key of the
+  project's actions (`Input.parse_input_event` with an `InputEventKey`: `pressed` false, `keycode`,
+  `physical_keycode` and `key_label` set) and lets go of every action (`Input.action_release`). Give it the keys that
+  the game asks for by name and that no action of the Input Map has:
+
+  ```gdscript
+  if sheet and not _sheet:   # in the reader: a sheet opens now
+  	NanoPage.release_keys([KEY_W, KEY_A, KEY_S, KEY_D])
+  	_touch_target = null   # the game's own held touch
+  ```
+
+  We ran it in headless Chrome with a walk added to the starter's game for the test (A and D by
+  `Input.is_physical_key_pressed`, the arrows by `Input.get_axis("ui_left", "ui_right")`): a key held, Shop, the key
+  let go in the sheet, the sheet closed. Without `release_keys` the character walked on by itself, with D and with
+  the right arrow; with it, the character stood still for the 2 seconds that we watched, and the keys walked again at
+  the next press. **The list matters.** Godot's own actions hold 35 keys on the web, among them the letters A, C, D,
+  E, F, G, H, L, M, O, U, V, W, X, Y and Z (with Ctrl, for text fields and the editor), and not S, I, K or the
+  others: D let go with `release_keys()` alone for that reason. A walk on I went on by itself after
+  `release_keys()`, and stood still after `release_keys([KEY_I])`. The starter's own game asks for no held key: its
+  `_read` calls `release_keys()` as the model, and `_process` clears its one wish to hop while a sheet is open.
 
 **What `test/page.test.ts` asks of the game's scripts.** It does not run them. It reads every `.gd` file of the
 project as one text (any folder; a folder with a `.gdignore` file, a folder whose name starts with a dot, and

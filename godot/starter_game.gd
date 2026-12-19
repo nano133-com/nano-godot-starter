@@ -127,6 +127,13 @@ func _read(line: String) -> void:
 	var hat_color: Variant = NanoPage.color(line, "hatcolor")
 	_hat_color = hat_color if hat_color != null else WHITE
 	var sheet := NanoPage.flag(line, "sheet")
+	# A sheet of the page takes the focus from the canvas, so a key that is down now never sends its key-up to the
+	# engine. This game asks for no held key, but a game that does (Input.get_axis, Input.is_physical_key_pressed)
+	# would walk on by itself after the sheet: so the game lets go of the keys here (with the keys that it asks for by
+	# name: NanoPage.release_keys([KEY_W, KEY_A, KEY_S, KEY_D])), and forgets a press or a touch.
+	if sheet and not _sheet:
+		NanoPage.release_keys()
+		_wants_hop = false
 	# A sheet of the page took the focus. When it closes, the page gives the focus to its own key, after this
 	# call: so the canvas takes it a frame later, and the space bar hops again.
 	if _sheet and not sheet:
