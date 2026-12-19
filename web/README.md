@@ -11,9 +11,9 @@ its own: how the Worker serves the build (`src/worker/game.ts`), the page's side
 (`src/client/godot.ts`), the scripts that make and copy the build (`scripts/build-godot.mjs`, `scripts/put-game.mjs`)
 and the page's tests.
 
-**This starter has run on our own computer only.** It was not put online. The parts below about Cloudflare ("Put it
-online", "Sell for real", the admin on a live address) are the same code and the same commands as in the other
-starters, where we ran them; here they are not run.
+**This starter ran on our own computer and online in test mode.** "Put it online" below was run as written, on a
+`workers.dev` address. "Sell for real" and the admin on a live address are the same code and the same commands as in
+the other starters, where we ran them; here they are not run.
 
 ## How it fits together
 
@@ -286,8 +286,9 @@ To check the live game: `/api/config` must say `"testMode": true` and the page m
 until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a
 player on this computer only: on the live address a person signs in with a wallet. There the session cookie's name is
 `__Host-session`, not `session`. On the pay screen the words "TEST MODE:" and "DO NOT PAY" are on two lines.
-The engine goes out packed with Brotli as it is in the site's files. We made no test deploy of this starter: nothing
-of this part was run here.
+The engine goes out packed with Brotli as it is in the site's files: `/index.wasm` answers with
+`Content-Encoding: br` and 7.7 MB. We ran this part once: the live game showed its first screen with the character
+0.7 to 1.8 seconds after the page opened, at four screen sizes in headless Chrome, with no console error.
 
 To take a game offline, delete two things: the Worker (`npx wrangler delete`) and the database
 (`npx wrangler d1 delete <name>`). Cloudflare's page deletes the Worker alone: the database stays until it is deleted

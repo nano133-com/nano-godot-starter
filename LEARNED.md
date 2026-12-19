@@ -41,8 +41,9 @@ whose web side is the same code.
 
 ## Not checked
 
-A real phone, Safari, Firefox, a real payment, the game online, and a build on Windows or Linux. The checks ran in
-headless Chrome with software WebGL at four screen sizes (phone upright and on its side, tablet, desktop), on a Mac.
+A real phone, Safari, Firefox, a real payment, and a build on Windows or Linux. The checks ran in headless Chrome
+with software WebGL at four screen sizes (phone upright and on its side, tablet, desktop), on a Mac: on the local
+server, and on a live `workers.dev` address in test mode.
 Also not checked: sound (the starter has none: the export's two audio worklet files were never used with a sound),
 the frame rate on a real device, a build with the project open in the editor's window, the plugin turned on in an
 editor window (the starter's `project.godot` lists the autoload by hand), a Godot version other than 4.8, a build

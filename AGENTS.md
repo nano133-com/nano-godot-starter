@@ -350,5 +350,5 @@ and the Shop stayed closed. Check it with the keyboard alone: load the page, pre
 the Shop, close it, press the key again.
 
 Say what you checked and what you did not. This starter was checked in headless Chrome (software WebGL) at four
-screen sizes, on our own computer. It was not checked on a real phone, in Safari or Firefox, online, with a sound, or
-with a real payment: do not tell the creator that those work.
+screen sizes, on our own computer and on a live `workers.dev` address in test mode. It was not checked on a real
+phone, in Safari or Firefox, with a sound, or with a real payment: do not tell the creator that those work.
