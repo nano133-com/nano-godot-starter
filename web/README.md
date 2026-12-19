@@ -98,14 +98,23 @@ npm run check       # the type checks, the tests and the build: run it before ev
 `npm install` can print two notes. Neither needs an action: go on to the next command.
 
 - A count of vulnerabilities, with `npm audit fix --force`. Do not run the audit fix: it changes the packages.
-- A warning about install scripts. npm 11.19 (ours) prints it in two kinds of line: first
-  `3 packages have install scripts not yet covered by allowScripts:`, then one line for each package with its script,
-  as `workerd@1.20261006.1 (postinstall: node install.js)` (esbuild and workerd, the tools of the local server, and
-  fsevents on a Mac). The first line means that this folder's `package.json` has no `allowScripts` list, npm's new list
-  of the packages whose scripts may run. Each other line names a package and the script that it has (`postinstall`
-  runs after the package is in place). With npm 11.19 the scripts still ran: esbuild and workerd put their programs
-  in place. Do not run `npm install-scripts approve` or `deny`: each writes an `allowScripts` list into
-  `package.json`. npm 11.9 prints no such warning.
+- A warning about install scripts. npm 11.19 (ours) prints it on a Mac as:
+
+  ```
+  npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+  npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+  npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+  npm warn install-scripts   workerd@1.20261006.1 (postinstall: node install.js)
+  npm warn install-scripts
+  npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+  ```
+
+  esbuild and workerd are the tools of the local server; fsevents (a Mac's only) has its line in another form. The
+  first line means that this folder's `package.json` has no `allowScripts` list, npm's new list of the packages whose
+  scripts may run. Each other line names a package and the script that it has (`postinstall` runs after the package
+  is in place). With npm 11.19 the scripts still ran: esbuild and workerd put their programs in place. Do not run
+  `npm install-scripts approve` or `deny`: each writes an `allowScripts` list into `package.json`. npm 11.9 prints no
+  such warning.
 
 `npm run godot` needs Godot 4.8 (the standard build) with its Web export templates. It finds the editor's program
 by `--godot <program>` (a `Godot.app` is fine), the `GODOT` environment variable, the usual place of the macOS app, or `godot` in the PATH.
