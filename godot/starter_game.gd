@@ -11,6 +11,12 @@ extends Node3D
 # The four hat words of the kit's looks ("none" for no hat). The game leaves out a word that it does not know.
 const HATS := ["cap", "beanie", "crown", "tophat"]
 const WHITE := Color(1, 1, 1)
+# The camera's own field of view (Godot's kind: from the top of the screen to the bottom), and the narrowest screen,
+# its width over its height, that still shows the island whole across at that view. On a narrower screen the view
+# opens wider, to FOV_LIMIT at most (_fit_camera). A game of your own puts its own camera's numbers here.
+const CAMERA_FOV := 45.0
+const FIT_ASPECT := 1.394
+const FOV_LIMIT := 80.0
 
 var _character: Node3D
 var _head: Node3D
@@ -43,7 +49,7 @@ func _ready() -> void:
 	add_child(sky)
 
 	_camera = Camera3D.new()
-	_camera.fov = 45.0
+	_camera.fov = CAMERA_FOV
 	_camera.near = 0.1
 	_camera.far = 100.0
 	add_child(_camera)
@@ -192,8 +198,9 @@ func _fit_camera() -> void:
 	if aspect == _aspect:
 		return
 	_aspect = aspect
-	var across := tan(deg_to_rad(30.0)) / aspect
-	_camera.fov = clampf(rad_to_deg(2.0 * atan(across)), 45.0, 80.0)
+	# The view across stays as wide as it is at FIT_ASPECT, and never gets narrower than the camera's own.
+	var across := tan(deg_to_rad(CAMERA_FOV / 2.0)) * FIT_ASPECT / aspect
+	_camera.fov = clampf(rad_to_deg(2.0 * atan(across)), CAMERA_FOV, FOV_LIMIT)
 
 
 func _process(delta: float) -> void:

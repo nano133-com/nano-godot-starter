@@ -341,6 +341,17 @@ they start at 103 of 390), so move the words at the top left too. The engine doe
 page's `window.innerHeight` gives the viewport pixels for one page pixel. We did not measure that number in this
 starter (its game draws no words): measure it in your game, on a phone's screen too.
 
+**A narrow screen and the camera.** A `Camera3D`'s `fov` is the view from the top of the screen to the bottom (its
+Keep Aspect is Keep Height by default), so on an upright phone a 3D view is narrow. `_fit_camera` in `starter_game.gd`
+opens the view wider on a narrow screen. Its numbers are for the starter's camera: `CAMERA_FOV` 45 (the camera's own
+view), `FIT_ASPECT` 1.394 (the screen's width over its height below which the view opens wider: at 1.394 a camera of
+45 sees 60 degrees across) and `FOV_LIMIT` 80. In a game of your own, `CAMERA_FOV` is the
+game's camera's own `fov` (75 when nobody changed it), so that the view never gets narrower than the game's own, and
+`FIT_ASPECT` is the screen that the game was made for (with a stretch mode, the viewport's width over its height:
+1152/648 = 1.78). The starter's 45 in a game with a camera of 60 would make its desktop view narrower. A lab run with
+a camera of 60 and 1152/648 reached 80 on a 390 × 844 phone, and its field was still not whole across: the limit wins.
+A camera with Keep Width keeps its width already, and needs none of this.
+
 The starter's hats (`_build_hat` in `starter_game.gd`) are made for a character whose face is at +z: the cap's brim
 is at z = 0.5. Turn them for a character that faces another way.
 
