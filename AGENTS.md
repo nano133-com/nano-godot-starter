@@ -63,8 +63,8 @@ npm run godot -- --godot "<the program>"   # where the editor's program is
 
 **It is done when the last line starts with `WEBBUILD result=Succeeded`** (exit code 0):
 `WEBBUILD result=Succeeded scripts=5 seconds=6 build=…`. The program is `--godot`, else the `GODOT` environment
-variable, else `godot` in the PATH, else `/Applications/Godot.app/Contents/MacOS/Godot` on macOS. A path may have a
-space in it. The script runs three commands of the editor, each with `--headless --path <project>`:
+variable, else `/Applications/Godot.app/Contents/MacOS/Godot` on macOS when it is there, else `godot` in the PATH. A
+path to a `Godot.app` names the program inside it. A path may have a space in it. The script runs three commands of the editor, each with `--headless --path <project>`:
 
 ```sh
 Godot --headless --path <project> --import
@@ -429,12 +429,12 @@ through the tonemap twice (read in the engine's source: the sky's radiance map i
 		var lit: DirectionalLight3D = sun.duplicate()
 		lit.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY   # this one lights the scene
 		lit.light_energy = sun.light_energy * 0.25   # the part: find it by pictures
-		add_child(lit)
+		sun.add_sibling.call_deferred(lit)   # beside the sun, under the same parent: it shines the same way
 ```
 
 Leave the ambient light as it is. Find the part by pictures: build, take a 1440 × 900 picture, and read the median
 colour of a 10 × 10 box on a sunlit side of one plain paint that shows most (often the ground; for a texture, put a
-plain grey box there in the test builds only). Change the part by 0.05 until that colour is within 10 of its paint on
+plain grey box there while you measure, and take it out before the last build). Change the part by 0.05 until that colour is within 10 of its paint on
 each channel. A lab game with a sky, the Filmic tonemap and a sun of energy 1 with shadows came to 0.33: its grass
 `5c9e4d` showed `a9ffa3` before and `55a155` after. Its editor keeps its own look, which with Filmic is lighter than
 the paint (calculated, not seen). Not tested: more than one light with shadows, an `OmniLight3D` or a `SpotLight3D`

@@ -108,7 +108,7 @@ npm run check       # the type checks, the tests and the build: run it before ev
   `package.json`. npm 11.9 prints no such warning.
 
 `npm run godot` needs Godot 4.8 (the standard build) with its Web export templates. It finds the editor's program
-by `--godot <program>`, the `GODOT` environment variable, `godot` in the PATH, or the usual place of the macOS app.
+by `--godot <program>` (a `Godot.app` is fine), the `GODOT` environment variable, the usual place of the macOS app, or `godot` in the PATH.
 It is done when its last line starts with `WEBBUILD result=Succeeded`; `npm run godot -- --check` checks the scripts
 only (the top `AGENTS.md`, "How to work").
 

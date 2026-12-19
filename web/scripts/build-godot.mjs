@@ -31,7 +31,9 @@ const end = (line, code) => {
 if (!existsSync(`${project}/project.godot`)) end(`WEBBUILD result=Failed reason=no project.godot in ${project}`, 1);
 
 const MAC = "/Applications/Godot.app/Contents/MacOS/Godot";
-const program = option("--godot") ?? process.env.GODOT ?? (process.platform === "darwin" && existsSync(MAC) ? MAC : "godot");
+const given = option("--godot") ?? process.env.GODOT;
+// A path to Godot.app on a Mac names the program inside it.
+const program = given?.replace(/\/+$/, "").endsWith(".app") ? `${given.replace(/\/+$/, "")}/Contents/MacOS/Godot` : given ?? (process.platform === "darwin" && existsSync(MAC) ? MAC : "godot");
 const run = (...more) => spawnSync(program, ["--headless", "--path", project, ...more], { encoding: "utf8", timeout: 600_000 });
 
 const version = spawnSync(program, ["--version"], { encoding: "utf8" });

@@ -129,8 +129,9 @@ npm run up          # the game on this computer: it prints the address (http://l
 ```
 
 `npm run godot` looks for the editor's program in this order: `--godot <program>` (`npm run godot -- --godot <program>`),
-the `GODOT` environment variable, a program named `godot` in the PATH, and on macOS
-`/Applications/Godot.app/Contents/MacOS/Godot`. It prints one result line:
+the `GODOT` environment variable, on macOS `/Applications/Godot.app/Contents/MacOS/Godot` when it is there, and a
+program named `godot` in the PATH. A path to a `Godot.app` is fine: the script runs the program inside it. It prints
+one result line:
 
 ```
 WEBBUILD result=Succeeded scripts=5 seconds=6 build=<this folder>/godot/build
