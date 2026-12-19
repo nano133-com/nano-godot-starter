@@ -406,10 +406,40 @@ A camera with Keep Width keeps its width already, and needs none of this.
 The starter's hats (`_build_hat` in `starter_game.gd`) are made for a character whose face is at +z: the cap's brim
 is at z = 0.5. Turn them for a character that faces another way.
 
-**The light.** With the Compatibility renderer, a `DirectionalLight3D` of energy 1 made the starter's colours about
-three times too bright: the island's green `6fbf73` came out near `a8ffa9`. The starter has the sky's own light at
-0.4 (`ambient_light_energy`) and the sun at 0.25 (`light_energy`): a side that faces the sun then has the paint's own
-colour. Look at a picture after a change to a light.
+**The light.** The web build draws with the Compatibility renderer. It draws a light with shadows in a pass of its
+own and adds it to the rest in sRGB space, not in linear space (Godot's page "Lights and shadows";
+godotengine/godot#90259, open), so a side that faces the sun comes out far too light. In the starter a sun of energy
+1 made the island's green `6fbf73` near `b3ffb9`, and a sun of 0.25 still `7ddc82`. The starter has the sky's own
+light at 0.4 (`ambient_light_energy`), Godot's default tonemap (Linear) and the sun at 0.12 (`light_energy`). In a
+1440 × 900 picture a side that faces the sun then has about its paint's colour, within 10 on each channel: the island
+`6bc070`, the head `ffd9b3` as `ffdbb3`, the body `4aa8ff` as `41a0f8`. No value makes every side right: a side at a
+low angle to the sun stays lighter. The starter's editor draws with Compatibility too, so the starter needs no more.
+
+**The light in a game of your own.** An editor in Forward+ (Godot's default for a new project) has neither fault, so
+change the light only in the browser's renderer. There, with a tonemap other than Linear, the light of a sky also goes
+through the tonemap twice (read in the engine's source: the sky's radiance map is drawn with the tonemap on). So:
+
+```gdscript
+	# In _ready. Here the WorldEnvironment and the DirectionalLight3D with shadows are children of this node.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		var env: Environment = ($WorldEnvironment as WorldEnvironment).environment
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		var sun: DirectionalLight3D = $DirectionalLight3D
+		sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY   # the sky keeps the whole sun
+		var lit: DirectionalLight3D = sun.duplicate()
+		lit.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY   # this one lights the scene
+		lit.light_energy = sun.light_energy * 0.25   # the part: find it by pictures
+		add_child(lit)
+```
+
+Leave the ambient light as it is. Find the part by pictures: build, take a 1440 × 900 picture, and read the median
+colour of a 10 × 10 box on a sunlit side of one plain paint that shows most (often the ground; for a texture, put a
+plain grey box there in the test builds only). Change the part by 0.05 until that colour is within 10 of its paint on
+each channel. A lab game with a sky, the Filmic tonemap and a sun of energy 1 with shadows came to 0.33: its grass
+`5c9e4d` showed `a9ffa3` before and `55a155` after. Its editor keeps its own look, which with Filmic is lighter than
+the paint (calculated, not seen). Not tested: more than one light with shadows, an `OmniLight3D` or a `SpotLight3D`
+with shadows, the ACES and AgX tonemaps, a `PhysicalSkyMaterial`, a sun that a script changes while the game runs (the
+duplicate does not follow it), Safari, Firefox and a phone. Look at a picture after a change to a light.
 
 **The engine hears a key only while its canvas has the focus.** Godot's page gives the canvas the focus at the start
 (`html/focus_canvas_on_start=true` in the export preset): the space bar hopped with no click. A sheet of the page

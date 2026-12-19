@@ -61,8 +61,10 @@ func _ready() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, 35, 0)
-	# With the sky's own light (0.4), a side that faces the sun has the paint's own colour.
-	sun.light_energy = 0.25
+	# The Compatibility renderer adds a light with shadows to the rest in sRGB space, so a sunlit side comes out too
+	# light (LEARNED.md). Measured in a 1440 x 900 picture: at 0.12, with the sky's own light at 0.4, a side that faces
+	# the sun has about the paint's own colour (the island 6fbf73 as 6bc070; at 0.25 it was 7ddc82).
+	sun.light_energy = 0.12
 	sun.shadow_enabled = true
 	add_child(sun)
 
