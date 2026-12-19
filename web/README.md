@@ -174,6 +174,15 @@ day. It still stays in a helper's log, so take the test players out when the wor
 takes a word that starts with `--` and is not `--all` or `--remove` for nothing, and says so: a mistyped `--all`
 gives a player with no look.
 
+**Where the worn look is kept.** The server keeps what a player owns, in its database. Which look the player wears is
+kept by the page, in the browser's storage for the game's address (`localStorage`, the key `worn.v1`: the look's id;
+`src/client/main.ts`): the server and the kit's shop keep nothing of it. So after a reload in the same browser the
+test player wears the same look. In a fresh browser (another browser, or a private window) the same test player wears
+the free look, and each look that it owns has its Wear key again. A look that the player does not own any more gives
+way to the free look (`wornLook` in `main.ts`). We ran it with a test player of `--all`: Wear on "Sea King", then a
+reload: the game's first `worn` line was Sea King's, 0.8 seconds after the page load. Then a new browser with the same
+test player: the free look, "Deckhand", and a Wear key on Sea King.
+
 **One line in the console.** The page tells the game the look as one line, and anyone can type that line:
 
 ```js
