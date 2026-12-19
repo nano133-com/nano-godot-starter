@@ -9,7 +9,11 @@ A small Godot 4 web game that sells looks (cosmetics) for Nano (XNO) with the na
 
 The money goes straight from the player's wallet to the creator's address. No server holds a key. nano133 takes no cut.
 
-**A live game of ours on this engine:** none yet. This starter has run on our own computer only.
+**This starter online, in test mode:** [nano-godot-proof.nano133.workers.dev](https://nano-godot-proof.nano133.workers.dev).
+It takes no payment. No game of ours on this engine sells for real Nano yet.
+
+**The guides:** [Put a Godot 4 game on the web](https://nano133.com/guides/put-a-godot-game-on-the-web) and
+[Sell looks for Nano in a Godot 4 web game](https://nano133.com/guides/sell-looks-in-a-godot-web-game).
 
 **What it is good for today:** a Godot 4.8 project (the standard build of the editor, GDScript), exported for the web
 from the command line on macOS (Apple silicon). Another Godot version, an export made in the editor's window, and a
@@ -18,8 +22,9 @@ web.** Use the standard build of Godot, not the .NET one.
 
 **What was checked, and what was not.** In headless Chrome (software WebGL), at a phone's size upright (390 × 844) and
 on its side (844 × 390), a tablet's (1024 × 1366) and a desktop's (1440 × 900): the game says what it shows 0.9 to 2.3
-seconds after the page loads, the shop opens, and a look shows on the character, with no error in the console. Not
-checked: a real phone, Safari, Firefox, a real payment, sound, the frame rate on a real device, and the game online.
+seconds after the page loads, the shop opens, and a look shows on the character, with no error in the console. The
+same on the live address above, in test mode: 0.7 to 1.8 seconds. Not checked: a real phone, Safari, Firefox, a wallet
+sign-in on the live address, a real payment, sound, and the frame rate on a real device.
 
 **What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
 
