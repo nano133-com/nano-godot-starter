@@ -367,9 +367,22 @@ right edge and 20 page pixels tall on every screen. For a game's score:
 
 ```gdscript
 func _place_words() -> void:   # in _ready: _place_words(), then get_viewport().size_changed.connect(_place_words)
-	var top := NanoPage.page_to_viewport(Vector2(0, 70)).y   # 70 page pixels down, in the viewport's pixels
-	$HUD/Score.offset_top = maxf(0.0, top)   # below 0: the point is in a black bar of "keep"
+	# 70 page pixels down, in the viewport's pixels. Below 0 the point is in a black bar of "keep": the top, then.
+	var top := maxf(0.0, NanoPage.page_to_viewport(Vector2(0, 70)).y)
+	var score: Control = $HUD/Score
+	var tall := score.offset_bottom - score.offset_top   # its height: it keeps it
+	score.offset_top = top
+	score.offset_bottom = top + tall
 ```
+
+This is for a `Control` whose top and bottom anchors are both at the top of the screen (the editor's Top Left, Center
+Top and Top Right): its top and its bottom move together, and it keeps its height. A `Label` whose `offset_bottom` is
+then smaller than its `offset_top` gets its smallest height, from the top down. We ran the snippet in a lab game
+(`canvas_items`, `expand`, 1152 × 648) on two `Label`s with `offset_bottom` 12 and 52: at 1440 × 900 both tops went to
+56 viewport pixels, 70 page pixels, and the letters showed from 80 to 108 page pixels down; at 390 × 844 the tops went
+to 206.8 viewport pixels, 70 page pixels, and the letters showed from 73 to 79. The keys end at 58. The clock kept its
+height (40). `offset_top` alone showed the words at the same place in that game, with the clock at its smallest height
+(39).
 
 | Stretch mode (`window/stretch/`) | Screen (page pixels) | Viewport pixels for one page pixel | 70 page pixels down is |
 |---|---|---|---|
