@@ -303,7 +303,10 @@ Nanoterra. The rule, which `test/listing.test.ts` checks: a JPEG under 1 MB each
 tall one 540 x 720 or more. 1600 x 900 and 900 x 1600 are good sizes. To take them from the game: a browser window of
 the picture's size, the page's own keys hidden (`#shop-ui`), saved as JPEG. The names can be set before the game goes
 online. The database's id cannot: `wrangler d1 create` prints it, so leave the zeros until then (zeros there mean:
-this game is not online yet). The `name` in `package.json` shows only in npm's own output: change it or leave it.
+this game is not online yet). The `name` in `package.json` shows in npm's own output, and it counts once: when an AI
+helper deploys to an account that has no workers.dev name yet, wrangler (4.149) takes it as the account's workers.dev
+name with no question (read in wrangler's code; an account that has a name keeps it). Set it to the name you want there
+before that first deploy.
 
 For each new Godot build:
 
