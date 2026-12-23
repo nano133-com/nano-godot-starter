@@ -10,7 +10,7 @@ import "@nano133/nanoterra/shop/style.css";
 import "@nano133/nanoterra/player-signin/style.css";
 import "@nano133/nanoterra/input/style.css";
 import "./style.css";
-import { onSheets, sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
+import { sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
 import { mountPlayerSignin } from "@nano133/nanoterra/player-signin/panel";
 import { mountShop, qrSvg } from "@nano133/nanoterra/shop/panel";
 import { GAME } from "../shared/game";
@@ -22,7 +22,7 @@ import { get, post, type Config, type Me } from "./api";
 import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
 import { onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/engine";
 import type { Body } from "./body";
-import { mountPad } from "./pad";
+import { mountPad, watchSheets } from "./pad";
 import { personCheck } from "./turnstile";
 
 const WORN_KEY = "worn.v1";
@@ -79,10 +79,10 @@ function wornLook(): Outfit {
  * add over the game calls `sheetOpened` when it shows, and the function that it got when it goes. Then the game waits, and a controller moves in it.
  */
 function showInGame() {
-  tellGame(stateLine(wornLook(), sheetsOpen() > 0));
+  tellGame(stateLine(wornLook(), gameWaits()));
   showBody();
 }
-onSheets(showInGame);
+const gameWaits = watchSheets(showInGame);
 
 // ---- the body ----
 // With GAME.character "nanoterra" the player's body is the nano133 kit's character: the one that a player has on

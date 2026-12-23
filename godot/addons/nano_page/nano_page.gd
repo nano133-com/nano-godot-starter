@@ -29,9 +29,6 @@ const TOLD_LIMIT := 200
 const BODY_LIMIT := 4 * 1024 * 1024
 const POSE_LIMIT := 1 + 100 * 12
 
-## The time after a sheet of the page closes in which a press on a controller is still the page's (`pad_ready`).
-const PAD_WAIT_MS := 100
-
 ## The newest line of the page ("" before the page said one).
 var line := ""
 
@@ -42,8 +39,6 @@ var body_bytes := PackedByteArray()
 var body_version := 0
 var pose := PackedFloat32Array()
 
-# The time from which a press on a controller is the game's again (`pad_ready`).
-var _pad_from := 0
 var _window: JavaScriptObject
 var _motion: JavaScriptObject
 # Godot frees a function for the page that nothing holds: these stay for the game's whole life.
@@ -81,8 +76,6 @@ func _heard(args: Array) -> void:
 		next += said[at] if code >= 0x20 and code <= 0x7e else "?"
 	if next == line:
 		return
-	if flag(line, "sheet") and not flag(next, "sheet"):
-		_pad_from = Time.get_ticks_msec() + PAD_WAIT_MS
 	line = next
 	changed.emit(line)
 
@@ -124,13 +117,6 @@ func focus_game() -> void:
 	var canvas: JavaScriptObject = _window.document.querySelector("canvas")
 	if canvas != null:
 		canvas.focus()
-
-
-## True when a press on a game controller is the game's: no sheet of the page is open, and none closed just now. Ask it
-## beside each button of a controller. The press that closes a sheet reaches the engine too, up to a few frames later. A
-## touch, a click and a key need no such question: the page takes the ones that are for a sheet.
-func pad_ready() -> bool:
-	return not flag(line, "sheet") and Time.get_ticks_msec() >= _pad_from
 
 
 ## Lets go of the keys that the engine holds as pressed. Call it in the reader when "sheet=1" comes: a sheet takes the

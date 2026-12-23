@@ -319,29 +319,27 @@ copy of the build (`web/public/game`) among them.
 ## A game controller
 
 Two programs read the same controller: the engine in play, and the page (the kit's `listenPad`, `web/src/client/pad.ts`)
-for its keys and its sheets. Neither knows what the other did with a press, so the game asks.
+for its keys and its sheets.
 
-- **In the game**, use Godot's own input, and ask `NanoPage.pad_ready()` beside each button, as `starter_game.gd` does:
+- **In the game**, use Godot's own input, as `starter_game.gd` does:
 
   ```gdscript
-  elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A and NanoPage.pad_ready():
+  elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
   ```
 
-  It is false while a sheet is open and for a tenth of a second after. Without it, the A that presses a sheet's close key
-  also made the character hop: the page closes the sheet, and the engine hears the same press in its next frame. We saw
-  that hop with the wait set to 0, and none with the wait. The names are by place: `JOY_BUTTON_A` is the lower
-  button (A on an Xbox pad, the cross on a PlayStation one).
-- **An action of the Input Map** hears the controller too, when the action has a joypad button: put the same question
-  beside `Input.is_action_just_pressed`. The question is only for the controller, so ask for the keyboard's press apart
-  from it, or a key pressed in that tenth of a second is lost too.
-- **A stick is a held thing.** The engine reads it while a sheet is open, and the player moves the focus with it there. Take
-  no walk while the line says `sheet=1`. The starter reads no stick, and we did not try one.
+  The names are by place: `JOY_BUTTON_A` is the lower button (A on an Xbox pad, the cross on a PlayStation one). An
+  action of the Input Map with a joypad button should work too; we did not try one, and we tried no stick in the game.
+- **While the page's line says `sheet=1`, act on no button and no stick.** The engine still reads the controller then:
+  the player moves the focus with it. The starter's `_process` waits, and forgets a press that came in the wait.
+- **The press that closes a sheet is not the game's.** The engine hears it too, a few frames after the page. So the
+  page says `sheet=0` only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The
+  game needs no check of its own. Keep `watchSheets`: without it, the A on the Shop's close key also made the
+  character hop.
 - **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
 - **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
-  `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in it,
-  B closes it, and `main.ts` tells the game to wait: it counts the sheets (`sheetsOpen`), and no flag of yours is needed.
+  `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in
+  it, B closes it, and the game waits: the page counts the sheets (`sheetsOpen`), and no flag of yours is needed.
 - A browser shows a controller to a page only after a press on it. Say "press a button", never "move the stick".
-- `nano_page.gd` from before December 23, 2026 has no `pad_ready`: copy the new one.
 
 ## The player's character
 

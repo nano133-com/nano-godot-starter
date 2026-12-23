@@ -108,11 +108,11 @@ The game stops its own clock while the line says `sheet=1`: a player who reads t
 hears a key only while its canvas has the focus. Godot's page gives the canvas the focus at the start, and the game
 takes it again after a sheet closes (`starter_game.gd`; `AGENTS.md`, "Before you say that it works").
 
-**A game controller** works. In play the engine reads it (Godot's own `InputEventJoypadButton`): A makes the character
-hop. On the page the kit reads it (`web/src/client/pad.ts`): Start opens the keys at the top and the game waits, the D-pad
-or the left stick moves along them, A presses one, and B goes back, in the shop and the sign-in too. Both read the same
-controller, so the game asks `NanoPage.pad_ready()` before it acts on a button: the press that closes a sheet is not the
-game's (`AGENTS.md`, "A game controller").
+**A game controller** works. In play the engine reads it (Godot's own `InputEventJoypadButton`: A makes the character
+hop). On the page the kit reads it (`web/src/client/pad.ts`): Start opens the keys at the top and the game waits, the
+D-pad or the left stick moves along them, A presses one, and B goes back, in the shop and the sign-in too. The press
+that closes a sheet does not act in the game: the page says `sheet=0` when the button is up again (`AGENTS.md`, "A
+game controller").
 
 **The player's character.** `GAME.character` in `web/src/shared/game.ts` is `"nanoterra"`: the player's body is the
 kit's character, the one that a player has on Nanoterra. The kit builds it in the page (`@nano133/nanoterra/engine/body`)

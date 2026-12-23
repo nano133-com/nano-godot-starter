@@ -116,8 +116,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_wants_hop = true
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		_wants_hop = true
-	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A and NanoPage.pad_ready():
-		# The lower button (A on an Xbox pad). The page's sheets use it too: pad_ready says whose press it is.
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
+		# The lower button (A on an Xbox pad). The page's sheets use it too; while one is open, this game waits.
 		_wants_hop = true
 
 
