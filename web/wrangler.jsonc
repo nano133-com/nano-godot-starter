@@ -25,8 +25,8 @@
     }
   ],
 
-  // No timed payment scan: a payment is found while the pay screen is open, and by the admin's "Check payments".
-  // With a free cron trigger in your account, write ["*/10 * * * *"] here.
+  // No timed payment scan: a payment is found while the pay screen is open, by the admin's "Check payments", and when anyone
+  // next opens the game (shop.touch in /api/me). With a free cron trigger in your account, write ["*/10 * * * *"] here.
   "triggers": { "crons": [] },
 
   "vars": {
