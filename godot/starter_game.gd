@@ -1,6 +1,6 @@
 extends Node3D
-## The example game: one character on a small island. A tap, a click or the space bar makes it hop, and the words at the
-## top right count the hops.
+## The example game: one character on a small island. A tap, a click, the space bar or A on a controller makes it hop,
+## and the words at the top right count the hops.
 ## It is here to show a bought look on a character: the page's line of state gives the body's colour and the hat
 ## (NanoPage.changed), and the game says back what it shows (the "worn" line). When the page gives a body (the
 ## nano133 kit's character: the one a player has on Nanoterra), the game draws that in place of its own (NanoBody).
@@ -115,6 +115,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_wants_hop = true
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		_wants_hop = true
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A and NanoPage.pad_ready():
+		# The lower button (A on an Xbox pad). The page's sheets use it too: pad_ready says whose press it is.
 		_wants_hop = true
 
 

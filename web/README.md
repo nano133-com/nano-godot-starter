@@ -204,13 +204,16 @@ Nanoterra character is not in this line: the page gives that body to the game by
 - `<html data-game-body>`: the newest `body` line, as JSON (`{"ok":1,"toon":10596,"ink":0,"bones":28}`). `ok` is 1
   when the game took the page's body (the Nanoterra character). It is the same for every body, and it does not
   prove that the body is on the screen: a picture tells which one shows. With `character: "own"` it is not there.
+- `<html data-bar="1">`: a controller's Start opened the page's keys, and the game waits. `<html data-n133-input="pad">`:
+  the controller was the last input (the kit sets it). A program has no controller: put one mapped pad in place of
+  `navigator.getGamepads` before the page loads, then dispatch `gamepadconnected`.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`: three of them, so the class alone does not pick
   one. The Shop key is the one with the text "Shop". The Sign in key has the text "Sign in" for a visitor and the
   player's name or short address for a signed-in player; it is the only one with `aria-haspopup`
   (`#shop-ui .shop-key[aria-haspopup]`). The third, "Sign out" (`.shop-key-wide`), is in the menu that the Sign in key
   opens for a signed-in player. A selector by place is a trap: `.shop-key:nth-of-type(2)` is the Sign in key.
 - The kit's sheets have the kit's own classes (`n133s-...`): read them from the page, they are not this folder's. In
-  the kit's 0.28: a look's key (Wear or Buy) is `.n133s-look:nth-child(n) .n133s-btn`, the offer's second Buy is
+  the kit's 0.31: a look's key (Wear or Buy) is `.n133s-look:nth-child(n) .n133s-btn`, the offer's second Buy is
   `.n133s-offer-key`, and a sheet's close key is `.n133s-close`. The page has one close key for each sheet: take the
   one that shows. The shop's sheet is a `<dialog>`, open while it shows (`dialog.n133s-sheet[open] .n133s-close`);
   the sign-in sheet is hidden while it is closed (`.n133-signin:not([hidden]) .n133s-close`).
@@ -221,8 +224,8 @@ Nanoterra character is not in this line: the page gives that body to the game by
   it the focus at the start, and the starter's game takes it again after a sheet closes; a game that does not needs a
   click on the canvas after a sheet (the top `AGENTS.md`, "Before you say that it works").
 - A headless Chrome draws the game with WebGL 2. We ran it with software WebGL
-  (`--use-angle=swiftshader --enable-unsafe-swiftshader`). The real GPU of a Mac (`--use-angle=metal --enable-gpu`)
-  was not tried with this starter.
+  (`--use-angle=swiftshader --enable-unsafe-swiftshader`), and with the real GPU of a Mac
+  (`--use-angle=metal --enable-gpu`).
 - The game's own half is on `window.nanoGodot`. Its `motion` array is the body's motion: `window.nanoGodot.motion[1]`
   is 1 while the starter's character is in the air. A test can wait for it after a tap or the space bar.
 - In test mode, `#record=<number>,<number>` in the address shows the Nanoterra character of that packed record

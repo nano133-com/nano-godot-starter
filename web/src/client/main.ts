@@ -8,7 +8,9 @@
 import "./godot";
 import "@nano133/nanoterra/shop/style.css";
 import "@nano133/nanoterra/player-signin/style.css";
+import "@nano133/nanoterra/input/style.css";
 import "./style.css";
+import { onSheets, sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
 import { mountPlayerSignin } from "@nano133/nanoterra/player-signin/panel";
 import { mountShop, qrSvg } from "@nano133/nanoterra/shop/panel";
 import { GAME } from "../shared/game";
@@ -20,6 +22,7 @@ import { get, post, type Config, type Me } from "./api";
 import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
 import { onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/engine";
 import type { Body } from "./body";
+import { mountPad } from "./pad";
 import { personCheck } from "./turnstile";
 
 const WORN_KEY = "worn.v1";
@@ -51,8 +54,9 @@ document.addEventListener("contextmenu", (e) => {
 
 let config: Config = { name: GAME.name, testMode: true, turnstileSiteKey: null };
 let me: Me = { address: null, owned: [], admin: false };
-let shopOpen = false;
-let signinOpen = false;
+
+// Named as the page starts: a browser shows a controller to a page only after a press, and the first press counts.
+const closeBar = mountPad({ bar, first: shopKey, closed: () => showMenu(false) });
 
 // ---- the look ----
 
@@ -70,12 +74,15 @@ function wornLook(): Outfit {
   return look && owns(look) ? look : FREE_LOOK;
 }
 
-/** Tells the game what to show: the worn look, and that it waits while a sheet is open. */
+/**
+ * Tells the game what to show: the worn look, and that it waits while a sheet is open. The kit counts the sheets, its own and the page's: a screen that you
+ * add over the game calls `sheetOpened` when it shows, and the function that it got when it goes. Then the game waits, and a controller moves in it.
+ */
 function showInGame() {
-  const sheetOpen = shopOpen || signinOpen || !menu.hidden;
-  tellGame(stateLine(wornLook(), sheetOpen));
+  tellGame(stateLine(wornLook(), sheetsOpen() > 0));
   showBody();
 }
+onSheets(showInGame);
 
 // ---- the body ----
 // With GAME.character "nanoterra" the player's body is the nano133 kit's character: the one that a player has on
@@ -171,15 +178,7 @@ const shop = mountShop(root, {
     renderAccount();
     showInGame();
   },
-  onOpen: () => {
-    shopOpen = true;
-    showInGame();
-    void refreshMe();
-  },
-  onClose: () => {
-    shopOpen = false;
-    showInGame();
-  },
+  onOpen: () => void refreshMe(),
 });
 
 // ---- the account ----
@@ -189,7 +188,21 @@ function renderAccount() {
   accountKey.textContent = me.address ? (me.username ?? shortAddress(me.address)) : "Sign in";
   accountKey.setAttribute("aria-label", me.address ? `Signed in as ${me.username ?? me.address}` : "Sign in with Nano");
   menuAddress.textContent = me.address ?? "";
-  if (!me.address) menu.hidden = true;
+  if (!me.address) showMenu(false);
+}
+
+/** The account menu is a sheet while it shows: a controller moves in it, B closes it, and the game waits. */
+let menuDone: (() => void) | null = null;
+function showMenu(open: boolean) {
+  menu.hidden = !open;
+  const done = menuDone;
+  menuDone = open ? sheetOpened({ root: menu, back: closeMenu }) : null;
+  if (!open) done?.();
+}
+/** Escape, or B on a controller: the focus goes back to the key that opened the menu. */
+function closeMenu() {
+  showMenu(false);
+  accountKey.focus();
 }
 
 // The player's sign-in: the kit's sheet, with the three wallet apps. No passkey for now.
@@ -199,12 +212,6 @@ const signinSheet = mountPlayerSignin(root, {
   qr: (text) => el("div", { class: "shop-qr" }, qrSvg(text, "QR code to sign in with your wallet")),
   personCheck: (box) => personCheck(config.turnstileSiteKey, box),
 });
-const signinRoot = root.querySelector<HTMLElement>(".n133-signin.n133s-sheet");
-if (signinRoot)
-  new MutationObserver(() => {
-    signinOpen = signinRoot.dataset.open === "true";
-    showInGame();
-  }).observe(signinRoot, { attributes: true, attributeFilter: ["data-open"] });
 
 /** Opens the sign-in sheet. True when a player is signed in after it (the page has read them again). */
 async function signIn(): Promise<boolean> {
@@ -217,13 +224,12 @@ async function signIn(): Promise<boolean> {
 }
 
 shopKey.addEventListener("click", () => {
-  menu.hidden = true;
+  showMenu(false);
   shop.open();
 });
 accountKey.addEventListener("click", () => {
   if (!me.address) return void signIn();
-  menu.hidden = !menu.hidden;
-  showInGame();
+  showMenu(menu.hidden);
 });
 signOutKey.addEventListener("click", async () => {
   await post("/api/signout").catch(() => null);
@@ -232,13 +238,16 @@ signOutKey.addEventListener("click", async () => {
   shop.refresh();
   showInGame();
 });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !menu.hidden) {
-    menu.hidden = true;
-    showInGame();
-    accountKey.focus();
-  }
-});
+// Before the sheets hear it: an Escape that closes the sign-in must not close the keys under it too.
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key !== "Escape") return;
+    if (!menu.hidden) closeMenu();
+    else if (sheetsOpen() === 1) closeBar();
+  },
+  true,
+);
 
 // ---- what the game says back ----
 // The newest "worn" line is on <html data-game-worn> (the kit writes it there): a test reads what the game shows.

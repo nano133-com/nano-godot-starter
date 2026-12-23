@@ -23,8 +23,9 @@ web.** Use the standard build of Godot, not the .NET one.
 **What was checked, and what was not.** In headless Chrome (software WebGL), at a phone's size upright (390 × 844) and
 on its side (844 × 390), a tablet's (1024 × 1366) and a desktop's (1440 × 900): the game says what it shows 0.9 to 2.3
 seconds after the page loads, the shop opens, and a look shows on the character, with no error in the console. The
-same on the live address above, in test mode: 0.7 to 1.8 seconds. Not checked: a real phone, Safari, Firefox, a wallet
-sign-in on the live address, a real payment, sound, and the frame rate on a real device.
+same on the live address above, in test mode: 0.7 to 1.8 seconds. A game controller was checked with a stand-in (a script
+in place of the browser's pad), in Chrome and in Playwright's WebKit. Not checked: a real phone, a real controller, Safari
+itself, Firefox, a wallet sign-in on the live address, a real payment, sound, and the frame rate on a real device.
 
 **What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
 
@@ -57,7 +58,7 @@ no key.
 | `godot/addons/nano_page/check.gd`, `check.tscn` | The check of the scripts that `npm run godot` runs before an export | They come with the folder |
 | `godot/addons/nano_page/plugin.cfg`, `plugin.gd` | The plugin: turned on in the editor, it adds the autoload `NanoPage` | They come with the folder |
 | `godot/export_presets.cfg` | The export preset "Web": threads off | Make the same preset in your project |
-| `godot/starter_game.gd` | The example game: a character on a small island. Tap to hop. Its words sit under the page's keys on every screen (`NanoPage.page_to_viewport`) | Read how it uses the bridge. Do not copy it. |
+| `godot/starter_game.gd` | The example game: a character on a small island. Tap to hop, or press A on a controller. Its words sit under the page's keys on every screen (`NanoPage.page_to_viewport`) | Read how it uses the bridge. Do not copy it. |
 | `web/` | The Cloudflare Worker, and the kit's shop over the game's page | Copy the folder into your project, beside `project.godot`; set its names |
 
 For a game that exists already, [`AGENTS.md`](AGENTS.md) has the whole list: "In a game of your own".
@@ -106,6 +107,12 @@ value: the page gets `null`. So the game puts its functions on `window.nanoGodot
 The game stops its own clock while the line says `sheet=1`: a player who reads the shop loses nothing. The engine
 hears a key only while its canvas has the focus. Godot's page gives the canvas the focus at the start, and the game
 takes it again after a sheet closes (`starter_game.gd`; `AGENTS.md`, "Before you say that it works").
+
+**A game controller** works. In play the engine reads it (Godot's own `InputEventJoypadButton`): A makes the character
+hop. On the page the kit reads it (`web/src/client/pad.ts`): Start opens the keys at the top and the game waits, the D-pad
+or the left stick moves along them, A presses one, and B goes back, in the shop and the sign-in too. Both read the same
+controller, so the game asks `NanoPage.pad_ready()` before it acts on a button: the press that closes a sheet is not the
+game's (`AGENTS.md`, "A game controller").
 
 **The player's character.** `GAME.character` in `web/src/shared/game.ts` is `"nanoterra"`: the player's body is the
 kit's character, the one that a player has on Nanoterra. The kit builds it in the page (`@nano133/nanoterra/engine/body`)

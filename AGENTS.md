@@ -33,7 +33,7 @@ code (`web/src/client`), never in the game's scripts.**
 | `*.gd.uid` beside each script, `icon.png.import` | The editor's ids and import settings. The editor writes them at an import. Commit them; never write an id by hand. |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
-| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `admin.ts` (the admin's panel), `godot.ts` (makes the kit's `window.nanoPage` from the game's `window.nanoGodot`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`nano_body.gd` draws it). |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `pad.ts` (a game controller on those keys and sheets), `admin.ts` (the admin's panel), `godot.ts` (makes the kit's `window.nanoPage` from the game's `window.nanoGodot`). `body.ts` asks the kit for the player's Nanoterra character and hands it to the game (`nano_body.gd` draws it). |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. `game.ts` serves the Godot build. |
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its character (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/scripts/build-godot.mjs` | `npm run godot`: the check of the scripts and the Web export, with one result line. |
@@ -316,6 +316,33 @@ that had none, and a `.import` file beside each picture. Keep `.godot/` and `bui
 has both); commit the `.uid` and `.import` files. The `web` folder has a `.gitignore` of its own for its files, the
 copy of the build (`web/public/game`) among them.
 
+## A game controller
+
+Two programs read the same controller: the engine in play, and the page (the kit's `listenPad`, `web/src/client/pad.ts`)
+for its keys and its sheets. Neither knows what the other did with a press, so the game asks.
+
+- **In the game**, use Godot's own input, and ask `NanoPage.pad_ready()` beside each button, as `starter_game.gd` does:
+
+  ```gdscript
+  elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A and NanoPage.pad_ready():
+  ```
+
+  It is false while a sheet is open and for a tenth of a second after. Without it, the A that presses a sheet's close key
+  also made the character hop: the page closes the sheet, and the engine hears the same press in its next frame. We saw
+  that hop with the wait set to 0, and none with the wait. The names are by place: `JOY_BUTTON_A` is the lower
+  button (A on an Xbox pad, the cross on a PlayStation one).
+- **An action of the Input Map** hears the controller too, when the action has a joypad button: put the same question
+  beside `Input.is_action_just_pressed`. The question is only for the controller, so ask for the keyboard's press apart
+  from it, or a key pressed in that tenth of a second is lost too.
+- **A stick is a held thing.** The engine reads it while a sheet is open, and the player moves the focus with it there. Take
+  no walk while the line says `sheet=1`. The starter reads no stick, and we did not try one.
+- **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
+- **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
+  `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in it,
+  B closes it, and `main.ts` tells the game to wait: it counts the sheets (`sheetsOpen`), and no flag of yours is needed.
+- A browser shows a controller to a page only after a press on it. Say "press a button", never "move the stick".
+- `nano_page.gd` from before December 23, 2026 has no `pad_ready`: copy the new one.
+
 ## The player's character
 
 With `character: "nanoterra"` in `web/src/shared/game.ts`, the page builds the nano133 kit's character (the one a
@@ -526,5 +553,6 @@ and the Shop stayed closed. Check it with the keyboard alone: load the page, pre
 the Shop, close it, press the key again.
 
 Say what you checked and what you did not. This starter was checked in headless Chrome (software WebGL) at four
-screen sizes, on our own computer and on a live `workers.dev` address in test mode. It was not checked on a real
-phone, in Safari or Firefox, with a sound, or with a real payment: do not tell the creator that those work.
+screen sizes, on our own computer and on a live `workers.dev` address in test mode, and its controller with a stand-in in
+Chrome and in Playwright's WebKit. It was not checked on a real phone, with a real controller, in Safari itself or Firefox,
+with a sound, or with a real payment: do not tell the creator that those work.
