@@ -108,6 +108,26 @@ the page in `web/public/game`: the next `npm run game` writes over it. The start
 A game that has no computer with Godot can still change the web side: `npm run game -- --from <folder>` takes an
 export from another folder.
 
+## Tests
+
+Write a test only when a fault can lose money, lose a player's progress, or open an account. A look, a layout, words,
+a sound or a new feature gets no test: play the game and look.
+
+- Before a push or a deploy: `npm run check` in `web/`, then play the path that you changed, one time.
+- Add no gate and no browser test script. At most, keep one short script that plays the game.
+- After a change to money, sign-in or saved data, one fresh reviewer (a person, or an assistant that did not write the
+  change) reads the diff.
+- Never delete or weaken a money, sign-in, wallet-key or saved-data test to make a change pass. That holds for a test
+  that you add, and for these in `web/test` (with `helpers.ts` and `wallet.ts`):
+  - all of `kit.test.ts`, `api.test.ts` and `admin.test.ts` (payments, late payments, owned looks, sessions, and who
+    opens `/admin`);
+  - all of `nanoterra.test.ts` (Sign in from Nanoterra) and `scheme.test.ts` (the address that a passkey gives; write
+    new vectors only when you put your own domain in the scheme, once, before the first passkey);
+  - in `page.test.ts`, the cases on the security policy, the security headers and the `/admin` page;
+  - in `listing.test.ts`, the cases on the security headers, the creator's address and test mode.
+- A change that breaks a test that guards none of the three: delete that test, do not repair it. The other cases of
+  `page.test.ts` and `listing.test.ts` (game files, the line of state, the pictures) are of this kind.
+
 ## The bridge
 
 One line of text each way. The page's line is the kit's words (`stateLine` in `web/src/shared/looks.ts`):
@@ -125,7 +145,8 @@ worn body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0
 - A new fact from the game to the page: `NanoPage.tell("name key=value")` in a game script, and `onGame("name", …)`
   in `web/src/client/main.ts`. At most 200 characters.
 - A new fact from the page to the game: a new word in the page's line, and one `NanoPage.word` in a game script. At
-  most 255 characters for the whole line.
+  most 255 characters for the whole line. The test of the old line in `web/test/page.test.ts` then fails: delete that
+  test ("Tests").
 - The signal `NanoPage.changed` calls the game's reader inside the page's own call (`window.nanoPage.set`), not in a
   frame of the engine: the `worn` line changed in the same call. So a game that waits while a sheet is open still
   hears `sheet=0`.
@@ -308,7 +329,8 @@ project as one text (any folder; a folder with a `.gdignore` file, a folder whos
    `hooks.poseLimit = `. The copied `nano_page.gd` has them all.
 
 `nano_page.gd` holds none of the pieces of 1 and 2 as the test wants them: the game's own script must. A game with no
-bridge code fails all three.
+bridge code fails all three. These cases only read the source: when your game works and one of
+them fails, delete that case ("Tests").
 
 **What a build writes into a project.** `npm run godot` writes `build/` (the export, `.gdignore` and `export.log`).
 The editor writes `.godot/` (its work folder; it makes it again when it is gone), a `.gd.uid` file beside each script
@@ -405,7 +427,9 @@ are 96 bones and 90,000 vertices. The kit's first body has 10,596 vertices and 2
 - **No seed, no secret words, no private key**, in any file or any chat. The game needs none. The two values named
   `seed` in `web/test/scheme.test.ts` are not one: they are the fixed test vectors of the passkey scheme, the same in
   the public starters (`web/README.md`, "Put it online").
-- **The tests.** Never weaken one to make it pass. The kit's suites are the kit's rules about money and sign-in.
+- **The money, sign-in, wallet-key and saved-data tests.** Never delete or weaken one to make a change pass
+  ("Tests", above). The kit's
+  suites are the kit's rules about money and sign-in.
 - **Never call `JavaScriptBridge.eval`.** It makes code from text, and the page's security policy refuses that: the
   call needs `'unsafe-eval'`. Reach the page as `nano_page.gd` does (`get_interface`, `create_object`,
   `create_callback`).
@@ -421,11 +445,11 @@ are 96 bones and 90,000 vertices. The kit's first body has 10,596 vertices and 2
 
 ## Before you say that it works
 
-Run `npm run check` in `web/`. Then look at the game in a browser, as a phone first (portrait and landscape), then a
-tablet, then a desktop: the keys "Shop" and "Sign in" show, "Shop" opens the looks, a look with a Wear key changes
-the character. `<html data-game-worn>` holds what the game says that it shows, and `<html data-game-body>` holds
-whether the game took the page's body. Wait for `data-game-worn` before a picture (`web/README.md`, "For a browser
-that a program drives"). `web/README.md`, "Try a look on this computer", makes a test player. A hat that no look of
+Run `npm run check` in `web/`. Then play the changed path one time in a browser, at a phone's size first. When the
+change reaches them, see that the keys "Shop" and "Sign in" show, that "Shop" opens the looks, and that a look with a
+Wear key changes the character. `<html data-game-worn>` holds what the game says that it shows, and
+`<html data-game-body>` holds whether the game took the page's body. Wait for `data-game-worn` before a picture
+(`web/README.md`, "For a browser that a program drives"). `web/README.md`, "Try a look on this computer", makes a test player. A hat that no look of
 `looks.json` uses still needs a look: type the page's line in the browser's console, as the same part of
 `web/README.md` shows. Look at a picture of the first screen too, before any look is worn: `"ok":1` alone does not
 prove that the body shows.

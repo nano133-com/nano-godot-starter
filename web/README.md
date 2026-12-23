@@ -92,7 +92,7 @@ npm run godot       # the check of the game's scripts, then the Godot export int
 npm run game        # copies <project>/build into public/game, and packs the engine: a few seconds
 npm run up          # starts the game's server and keeps it running: it prints the address (http://localhost:8787 on our Mac)
 npm run down        # stops it
-npm run check       # the type checks, the tests and the build: run it before every commit (under a minute on our Mac)
+npm run check       # the type checks, the tests and the build: run it before a push or a deploy (under a minute on our Mac)
 ```
 
 `npm install` can print two notes. Neither needs an action: go on to the next command.
@@ -227,7 +227,7 @@ Nanoterra character is not in this line: the page gives that body to the game by
   (`--use-angle=swiftshader --enable-unsafe-swiftshader`), and with the real GPU of a Mac
   (`--use-angle=metal --enable-gpu`).
 - The game's own half is on `window.nanoGodot`. Its `motion` array is the body's motion: `window.nanoGodot.motion[1]`
-  is 1 while the starter's character is in the air. A test can wait for it after a tap or the space bar.
+  is 1 while the starter's character is in the air. A play script can wait for it after a tap or the space bar.
 - In test mode, `#record=<number>,<number>` in the address shows the Nanoterra character of that packed record
   (`recordFromAddress` in `src/client/main.ts`). It can name a body and nothing else. We did not try it with this
   starter.
@@ -314,7 +314,7 @@ npm run deploy                          # the web side's build (with the game in
 
 The first `npm run deploy` asks if it may apply the database's tables ("About to apply 4 migration(s)"): yes. The
 deploy uploads the game's files with the rest of the site (8.0 MB for the starter). After `wrangler.jsonc`
-changed (the database's id), run the check one more time before you save the file in the history.
+changed (the database's id), run the check one more time before a push.
 
 A change to the web side alone needs only `npm run deploy`: no Godot build.
 
@@ -438,8 +438,11 @@ Good to know on this computer:
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
 | `test/scheme.test.ts` | The passkey scheme is the one of the first day: two fixed vectors. |
 
-`npm test` runs them: 226 tests. Never weaken a test to make it pass. The kit's suites are the kit's rules about
-money and sign-in.
+`npm test` runs them. Write a new test only when a fault can lose money, lose a player's progress, or open an account:
+a look, a layout, words, a sound or a new feature gets none. Never delete or weaken a money, sign-in, wallet-key or
+saved-data test to make a change pass. Those are all of `kit`, `api`, `admin`, `nanoterra` and `scheme`, and in `page`
+and `listing` the cases on the security policy and headers, `/admin`, the creator's address and test mode. When a
+change breaks any other test, delete it: do not repair it.
 
 **The tests name no game.** They take the game's name from `src/shared/game.ts`, the looks from `looks.json`, and the
 game's scripts from every `.gd` file of `<project>` (a folder with a `.gdignore` file is left out). A game that copied this folder changes no test. What
