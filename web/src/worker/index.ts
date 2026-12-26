@@ -99,7 +99,8 @@ export async function handleApi(req: Request, env: Env, now = Date.now(), ctx?: 
 
   if (method === "GET" && path === "/api/me") {
     // This game has no timed payment scan ("crons": [] in wrangler.jsonc). Each page load asks for one in the background instead, so a player who
-    // paid and closed the page is found when anyone next opens the game. The kit keeps it small: one in 30 seconds, and none while no order waits.
+    // paid and closed the page is found when anyone opens the game within 75 minutes of the order's start. The kit keeps the scan small: one in
+    // 30 seconds, and none while no order waits.
     void shop.touch(ctx);
     const session = await signin.session(req);
     if (!session) return json({ address: null, owned: [], admin: false });

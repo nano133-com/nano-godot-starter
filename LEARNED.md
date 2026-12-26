@@ -37,7 +37,7 @@ Read it before a change to the page, the bridge or the build.
 
 | What we saw | Cause | Fix |
 |---|---|---|
-| (Not seen: kept from happening.) The deploy ends with a red error about cron triggers (code 10072). | The Workers Free plan gives an account 5 timed jobs. | `"crons": []` in `web/wrangler.jsonc`; payments are found while the pay screen is open, and by "Check payments" in the admin. |
+| (Not seen: kept from happening.) The deploy ends with a red error about cron triggers (code 10072). | The Workers Free plan gives an account 5 timed jobs. | `"crons": []` in `web/wrangler.jsonc`; payments are found while the pay screen is open, when anyone opens the game, and by "Check payments" in the admin, each only until 75 minutes after the order's start. |
 
 This starter was not put online yet: every other line about Cloudflare in `web/README.md` is from the other starters,
 whose web side is the same code.
