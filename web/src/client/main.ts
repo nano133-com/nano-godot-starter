@@ -10,7 +10,7 @@ import "@nano133/nanoterra/shop/style.css";
 import "@nano133/nanoterra/player-signin/style.css";
 import "@nano133/nanoterra/input/style.css";
 import "./style.css";
-import { sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
+import { gameWaits, onGameWaits, onSheets, sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
 import { mountPlayerSignin } from "@nano133/nanoterra/player-signin/panel";
 import { mountShop, qrSvg } from "@nano133/nanoterra/shop/panel";
 import { GAME } from "../shared/game";
@@ -22,7 +22,7 @@ import { get, post, type Config, type Me } from "./api";
 import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
 import { onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/engine";
 import type { Body } from "./body";
-import { mountPad, watchSheets } from "./pad";
+import { mountPad } from "./pad";
 import { personCheck } from "./turnstile";
 
 const WORN_KEY = "worn.v1";
@@ -82,7 +82,10 @@ function showInGame() {
   tellGame(stateLine(wornLook(), gameWaits()));
   showBody();
 }
-const gameWaits = watchSheets(showInGame);
+// The engine reads the same controller as the page, so the kit's `gameWaits` stays true after a sheet closes, until that press is over.
+onGameWaits(showInGame);
+// A second sheet changes no wait, but the page still tells the game.
+onSheets(showInGame);
 
 // ---- the body ----
 // With GAME.character "nanoterra" the player's body is the nano133 kit's character: the one that a player has on

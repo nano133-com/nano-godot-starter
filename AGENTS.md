@@ -356,9 +356,9 @@ for its keys and its sheets.
 - **While the page's line says `sheet=1`, act on no button and no stick.** The engine still reads the controller then:
   the player moves the focus with it. The starter's `_process` waits, and forgets a press that came in the wait.
 - **The press that closes a sheet is not the game's.** The engine hears it too, a few frames after the page. So the
-  page says `sheet=0` only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The
-  game needs no check of its own. Keep `watchSheets`: without it, the A on the Shop's close key also made the
-  character hop.
+  page says `sheet=0` only when the button is up again, and a tenth of a second later (the kit's `gameWaits()`, which
+  `main.ts` sends to the game). The game needs no check of its own. Keep it: without it, the A on the Shop's close key
+  also made the character hop.
 - **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
 - **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
   `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in
