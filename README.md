@@ -124,7 +124,7 @@ and a look gives it a colour and a hat.
 ## Build it
 
 On a computer with Godot 4.8 (the standard build) and its export templates (in the editor: Editor, Manage Export
-Templates), and Node 22.12 or newer. No editor window is needed for the build.
+Templates), and Node 22.19 or newer. No editor window is needed for the build.
 
 ```sh
 cd web
@@ -179,6 +179,18 @@ admin.
 A new Godot project shows Godot's logo while it loads, and uses it as the page's icon (the export writes them as
 `index.png` and `index.icon.png`). The starter ships neither: `boot_splash/show_image=false` in `godot/project.godot`,
 and the splash picture and the icon are the starter's own `godot/icon.png`. Put your game's own picture there.
+
+## An older copy of this starter
+
+A game made from an older copy of this starter does not get new tool versions by itself. Vite 8.3.0 to 8.3.6 has a
+critical fault in its development server ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). In `web/`, run this line, then
+`npm run check`, then deploy:
+
+```sh
+npm install -D --save-exact vite@8.3.8 wrangler@4.177.0 miniflare@5.20261217.1 @cloudflare/workers-types@5.20261217.1
+```
+
+Wrangler 4.177.0 needs Node 22.19 or newer.
 
 ## Licence
 
