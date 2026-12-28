@@ -434,6 +434,9 @@ are 96 bones and 90,000 vertices. The kit's first body has 10,596 vertices and 2
 - **No seed, no secret words, no private key**, in any file or any chat. The game needs none. The two values named
   `seed` in `web/test/scheme.test.ts` are not one: they are the fixed test vectors of the passkey scheme, the same in
   the public starters (`web/README.md`, "Put it online").
+- **The Nanoterra secret.** "Connect my game" keeps it in D1 (`meta`, row `nanoterra-pair`); set by hand it is a Cloudflare
+  secret. Never print, show or copy it, and never log `env` after `withNanoterraPair`. That call comes before anything
+  reads the two settings (`web/src/worker/index.ts`): keep it so.
 - **The money, sign-in, wallet-key and saved-data tests.** Never delete or weaken one to make a change pass
   ("Tests", above). The kit's
   suites are the kit's rules about money and sign-in.
