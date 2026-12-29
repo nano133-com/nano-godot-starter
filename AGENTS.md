@@ -387,7 +387,8 @@ page builds no body, and a `NanoBody` in the game never shows.
   (`body ok=1 toon=<vertices> ink=0 bones=<count>`, or `body ok=0 toon=0 ink=0 bones=0`), and the page keeps the
   newest on `<html data-game-body>`. We saw both: `ok=1 toon=10596 bones=28` for the kit's first body, and after a
   body that was not one (`ok=0`) the game's own character showed again, with the hat on its own head.
-- **`moves(speed, in_air, speed_up)`**: call it each frame. The speed over the ground and the speed upward, in the
+- **`moves(speed, in_air, speed_up)`**: call it each frame. For a character that moves in the physics step, measure the
+  speeds and call it in `_physics_process`. The speed over the ground and the speed upward, in the
   units of `parent` a second (the units of `height`, not heights a second: metres a second for most games; for a
   character node with a scale, divide the world speed by that scale, as for `height`), and whether the character is
   in the air. `moves` divides both speeds by the `NanoBody` node's scale, which turns them into the body's own units
@@ -478,7 +479,9 @@ table). `NanoPage.page_to_viewport(point)` turns a point of the page (CSS pixels
 point of the game's main viewport at the window's size now, for the stretch modes `disabled` and `canvas_items` (with
 `expand` or `keep`). A size, such as a font's, is the difference of two points. The window's size changes (a phone
 turns), so place the words again then. The starter's `_place_words` puts its words 70 page pixels down, 10 from the
-right edge and 20 page pixels tall on every screen. For a game's score:
+right edge and 20 page pixels tall on every screen. It does so in a web build only (`OS.has_feature("web")`): the
+editor has no page keys, so move nothing there. **Size words in page pixels too**: make the letters at least 14 page
+pixels tall, or they are a few pixels on a phone (the starter's are 20). For a game's score:
 
 ```gdscript
 func _place_words() -> void:   # in _ready: _place_words(), then get_viewport().size_changed.connect(_place_words)
@@ -529,10 +532,12 @@ game's camera's own `fov` (75 when nobody changed it), so that the view never ge
 `FIT_ASPECT` is the screen that the game was made for (with a stretch mode, the viewport's width over its height:
 1152/648 = 1.78). The starter's 45 in a game with a camera of 60 would make its desktop view narrower. A lab run with
 a camera of 60 and 1152/648 reached 80 on a 390 × 844 phone, and its field was still not whole across: the limit wins.
-A camera with Keep Width keeps its width already, and needs none of this.
+A camera with Keep Width keeps its width already, and needs none of this. With a `FIT_ASPECT` above 1.6, a 16:10
+desktop screen is below it too, so its view also opens wider.
 
 The starter's hats (`_build_hat` in `starter_game.gd`) are made for a character whose face is at +z: the cap's brim
-is at z = 0.5. Turn them for a character that faces another way.
+is at z = 0.5. Turn them for a character that faces another way. From a high camera the cap's brim covers the face:
+look at each hat from the game's own camera.
 
 **The light.** The web build draws with the Compatibility renderer. It draws a light with shadows in a pass of its
 own and adds it to the rest in sRGB space, not in linear space (Godot's page "Lights and shadows";

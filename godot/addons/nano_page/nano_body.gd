@@ -63,8 +63,10 @@ func _init() -> void:
 	_drawn.name = "Drawn"
 	_drawn.material_override = _paint
 	_drawn.visible = false
-	# The mesh's own node is under the skeleton: its `skeleton` path ("..") finds it.
+	# The mesh's own node is under the skeleton, and its `skeleton` path says so. Godot 4.8 gives a new MeshInstance3D an
+	# empty path: without that line the mesh follows no bone, and the body slides stiff.
 	_skeleton.add_child(_drawn)
+	_drawn.skeleton = NodePath("..")
 	head = Node3D.new()
 	head.name = "Head"
 	add_child(head)

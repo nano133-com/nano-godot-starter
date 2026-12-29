@@ -238,6 +238,9 @@ func _fit_camera() -> void:
 ## words go just under them on every screen: 70 page pixels down, 10 from the right edge, 20 page pixels tall. A
 ## Control's place is in the viewport's pixels, and NanoPage.page_to_viewport turns the page's pixels into them.
 func _place_words() -> void:
+	# Only the web build has a page with keys over the game. In the editor the words stay where they are.
+	if not OS.has_feature("web"):
+		return
 	var top := NanoPage.page_to_viewport(Vector2(0, 70))
 	# The viewport's pixels for one page pixel, across and down.
 	var one := NanoPage.page_to_viewport(Vector2(1, 1)) - NanoPage.page_to_viewport(Vector2.ZERO)
